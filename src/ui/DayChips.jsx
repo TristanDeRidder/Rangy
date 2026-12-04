@@ -21,11 +21,11 @@ export default function DayChips({ value, onChange, label, suggested = [] }) {
             type="button"
             aria-pressed={on}
             aria-label={`${NAMES[d]}${hinted ? ' (voorstel)' : ''}`}
-            className="relative grid place-items-center size-[34px] before:absolute before:-inset-y-[5px] before:-inset-x-0.5"
+            className="relative grid place-items-center size-8.5 before:absolute before:-inset-y-1.25 before:-inset-x-0.5"
             onClick={() => toggle(d)}
           >
             <span
-              className={`grid place-items-center size-[34px] rounded-full border font-mono text-[10px] tracking-[0.03em] ${
+              className={`grid place-items-center size-8.5 rounded-full border font-mono text-[10px] tracking-[0.03em] ${
                 on ? 'bg-ink border-ink text-white font-semibold' : hinted ? 'bg-white border-ink border-dashed text-ink' : 'bg-white border-line text-muted'
               }`}
               aria-hidden="true"

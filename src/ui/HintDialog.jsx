@@ -79,7 +79,7 @@ export default function HintDialog({ topic, onClose, onMore }) {
               aria-hidden="true"
             />
           )}
-          <p className="text-[15px] leading-[22px]">{t.short}</p>
+          <p className="text-[15px] leading-5.5">{t.short}</p>
           <button
             type="button"
             className="h-12 px-5 rounded-3xl border border-ink bg-surface flex items-center justify-between font-mono text-[12px] font-semibold tracking-[0.12em]"

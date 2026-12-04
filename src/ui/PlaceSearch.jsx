@@ -36,7 +36,7 @@ export default function PlaceSearch({ label, value, onSelect, disabled, placehol
 
   return (
     <div className="relative flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-mono text-[10.5px] text-muted tracking-[0.1em]">
+      <label htmlFor={id} className="font-mono text-[10.5px] text-muted tracking-widest">
         {label}
       </label>
       <div className={`flex items-center gap-2.5 h-11 px-3 rounded-xl border bg-surface ${disabled ? 'border-line text-muted' : 'border-ink'}`}>

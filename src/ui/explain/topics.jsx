@@ -150,19 +150,15 @@ function HowItWorks({ plan }) {
   return (
     <>
       <Lead>
-        Rangy berekent hoe ver de referentiewagen komt met jouw ritten en de omstandigheden van vandaag, en zet je ritten langs de baan.
+        Rangy berekent hoe ver de referentiewagen komt met jouw ritten, de omstandigheden van vandaag, en zet je ritten langs de baan.
       </Lead>
       <H>EEN BEREIK, GEEN GETAL</H>
       <P>
-        Met de huidige keuzes kom je tussen {r10(b.low)} en {r10(b.high)} km ver; het grote getal is het midden. Studies en metingen verschillen,
+        Met de huidige keuzes kom je tussen {r10(b.low)} en {r10(b.high)} km ver; het grote getal ligt in het midden. De studies en metingen verschillen,
         onder meer in hoe zuinig de verwarming werkt. Rangy rekent daarom met twee varianten en toont wat ertussen ligt.
       </P>
       <P>
-        {own
-          ? 'Het bereik geldt voor jouw mix van wegen: de soorten weg van je vaste ritten, gewogen naar hoeveel kilometer je er per week op rijdt.'
-          : `Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: ${Math.round(DEFAULT_MIX.kom * 100)} % bebouwde kom, ${Math.round(
-              DEFAULT_MIX.expres * 100,
-            )} % expresweg en ${Math.round(DEFAULT_MIX.snel * 100)} % snelweg.`}
+        {`Het bereik geldt voor jouw mix van wegen: de soorten weg van je vaste ritten, gewogen naar hoeveel kilometer je er per week op rijdt. Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: ${Math.round(DEFAULT_MIX.kom * 100)} % bebouwde kom, ${Math.round(DEFAULT_MIX.expres * 100)} % expresweg en ${Math.round(DEFAULT_MIX.snel * 100)} % snelweg.`}
       </P>
       <H>DE BAAN</H>
       <ul className="flex flex-col gap-2.5">
@@ -301,7 +297,7 @@ function Model() {
     <>
       <Lead>Rangy gebruikt een natuurkundig model: het rekent uit hoeveel energie elke kilometer kost.</Lead>
       <H>WAAR DE ENERGIE NAARTOE GAAT</H>
-      <ul className="flex flex-col gap-1.5 list-disc pl-5 text-[15px] leading-[22px]">
+      <ul className="flex flex-col gap-1.5 list-disc pl-5 text-[15px] leading-5.5">
         <li>luchtweerstand, die groeit met het kwadraat van de snelheid, en meer of minder wordt met de wind</li>
         <li>rolweerstand van de banden, die groeit met het gewicht</li>
         <li>verwarming onder 20 °C en airco boven 22 °C</li>
@@ -348,7 +344,7 @@ function Speed() {
       <H>CONSTANT OF WISSELEND</H>
       <P>
         De slider is je kruissnelheid: de snelheid die je meestal aanhoudt. Rangy rekent alsof je die constant rijdt. Rij je afwisselend trager en
-        sneller, dan kost dat meer, ook al is het gemiddelde hetzelfde. De snelle stukken kosten meer extra dan de trage sparen, omdat de
+        sneller, dan kost dat meer, ook al is het gemiddelde hetzelfde. De snelle stukken kosten meer energie dan de trage stukken die kan sparen, omdat de
         luchtweerstand met het kwadraat stijgt.
       </P>
       <RangeBars
@@ -417,7 +413,7 @@ function RoadTypes() {
   const max = Math.max(...rows.flatMap((r) => [r.kom.high, r.expres.high, r.snel.high]));
   return (
     <>
-      <Lead>Hoe ver je komt, hangt sterk af van de soort weg. Rangy kent er drie.</Lead>
+      <Lead>Hoe ver je komt, hangt ook af van de soort weg. Rangy kent er drie.</Lead>
       {rows.map((r) => (
         <RangeBars
           key={r.tempC}
@@ -430,9 +426,9 @@ function RoadTypes() {
           caption={`${degC(r.tempC)} · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL`}
         />
       ))}
-      <ul className="flex flex-col gap-1.5 list-disc pl-5 text-[15px] leading-[22px]">
+      <ul className="flex flex-col gap-1.5 list-disc pl-5 text-[15px] leading-5.5">
         <li>
-          <strong>Bebouwde kom:</strong> traag, met veel optrekken en remmen. Bij het remmen win je energie terug.
+          <strong>Bebouwde kom:</strong> traag, met veel optrekken en remmen. Bij het remmen win je een deel van de energie terug.
         </li>
         <li>
           <strong>Expresweg:</strong> wegen buiten de bebouwde kom met een limiet van 70 tot 90 km/u. Rangy rijdt de limiet ± {SPEED_TOLERANCE_KMH}{' '}
@@ -700,7 +696,7 @@ function Disclaimer() {
         {SOURCES.map(({ ref, url, use }) => (
           <li key={url} className="flex flex-col gap-1 py-3 border-b border-line last:border-b-0">
             <span className="font-mono text-[11px] tracking-[0.06em] text-muted uppercase">{use}</span>
-            <p className="text-[13.5px] leading-[19px]">
+            <p className="text-[13.5px] leading-4.75">
               {ref}{' '}
               <a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-3 break-all">
                 {url}

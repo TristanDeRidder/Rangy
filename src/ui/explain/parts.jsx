@@ -8,16 +8,16 @@ export const degC = (t) => `${t < 0 ? '−' : ''}${Math.abs(t)} °C`;
 export const span = ({ low, high }) => (r10(low) === r10(high) ? `± ${r10(low)}` : `${r10(low)}–${r10(high)}`);
 
 /** Gewone alinea. */
-export const P = ({ children }) => <p className="text-[15px] leading-[22px]">{children}</p>;
+export const P = ({ children }) => <p className="text-[15px] leading-5.5">{children}</p>;
 
 /** Grote openingszin bovenaan een onderwerp. */
 export const Lead = ({ children }) => <p className="text-[17px] leading-6">{children}</p>;
 
 /** Kopje binnen een onderwerp. */
-export const H = ({ children }) => <h3 className="mt-2 font-mono text-[12px] font-semibold tracking-[0.1em]">{children}</h3>;
+export const H = ({ children }) => <h3 className="mt-2 font-mono text-[12px] font-semibold tracking-widest">{children}</h3>;
 
 /** Aanname of bron, kleiner en grijs. */
-export const Note = ({ children }) => <p className="text-[12.5px] leading-[18px] text-muted">{children}</p>;
+export const Note = ({ children }) => <p className="text-[12.5px] leading-4.5 text-muted">{children}</p>;
 
 /**
  * Bereik als balken, op dezelfde schaal: groen tot het zekere bereik, geel tot het mogelijke.
@@ -98,7 +98,7 @@ export function Facts({ rows }) {
 
 /** Status zoals op de markeringen langs de baan. */
 export const Status = ({ status, children }) => (
-  <span className="self-start px-[7px] py-[3px] font-mono text-[12px] font-semibold tracking-[0.06em]" style={{ background: STATUS_COLOR[status] }}>
+  <span className="self-start px-1.75 py-0.75 font-mono text-[12px] font-semibold tracking-[0.06em]" style={{ background: STATUS_COLOR[status] }}>
     {children}
   </span>
 );

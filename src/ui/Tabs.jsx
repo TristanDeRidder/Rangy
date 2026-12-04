@@ -19,7 +19,7 @@ export default function Tabs({ tabs, value, onChange, idBase }) {
   };
   return (
     <div className="flex justify-center pt-2 pb-1">
-      <div role="tablist" aria-label="Weergave" className="inline-flex p-[3px] rounded-full border border-ink bg-surface" onKeyDown={onKey}>
+      <div role="tablist" aria-label="Weergave" className="inline-flex p-0.75 rounded-full border border-ink bg-surface" onKeyDown={onKey}>
         {tabs.map((t) => {
           const active = t.id === value;
           return (
@@ -32,7 +32,7 @@ export default function Tabs({ tabs, value, onChange, idBase }) {
               aria-selected={active}
               aria-controls={`${idBase}-panel-${t.id}`}
               tabIndex={active ? 0 : -1}
-              className={`h-8 w-23 rounded-full font-mono text-[12px] tracking-[0.1em] transition-colors duration-200 ${
+              className={`h-8 w-23 rounded-full font-mono text-[12px] tracking-widest transition-colors duration-200 ${
                 active ? 'bg-ink text-white font-semibold' : 'text-ink'
               }`}
               onClick={() => onChange(t.id)}

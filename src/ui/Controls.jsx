@@ -56,7 +56,7 @@ function Fields({ inputs, weatherReady, setSpeedKmh, setTempC, todayC, onHint })
           onChange={setSpeedKmh}
           ends={['70', '130']}
         />
-        <p className={note}>ANDERE WEGEN: DE LIMIET, ± {SPEED_TOLERANCE_KMH} KM/U</p>
+        <p className={note}>ANDERE WEGEN:  SNELHEIDSLIMIET, ± {SPEED_TOLERANCE_KMH} KM/U</p>
       </div>
 
       <Slider
@@ -84,7 +84,7 @@ function Fields({ inputs, weatherReady, setSpeedKmh, setTempC, todayC, onHint })
             {wind && weatherReady && <span className="sr-only">, wind uit het {compass(wind.fromDeg)}</span>}
           </span>
         </div>
-        <p className={note}>{weatherReady ? 'AUTOMATISCH UIT HET WEER · PER STUK ROUTE' : 'GEEN WEERGEGEVENS: RANGY REKENT ZONDER WIND'}</p>
+        <p className={note}>{weatherReady ? 'AUTOMATISCH · PER STUK ROUTE' : 'GEEN WEERGEGEVENS: RANGY REKENT ZONDER WIND'}</p>
       </div>
     </div>
   );

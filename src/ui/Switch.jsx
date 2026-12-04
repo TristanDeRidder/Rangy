@@ -10,11 +10,11 @@ export default function Switch({ checked, onChange, label, disabled }) {
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
-      className={`relative shrink-0 w-11 h-[26px] rounded-full transition-colors duration-200 disabled:opacity-40 ${checked ? 'bg-ink' : 'bg-[#d9d9d9]'}`}
+      className={`relative shrink-0 w-11 h-6.5 rounded-full transition-colors duration-200 disabled:opacity-40 ${checked ? 'bg-ink' : 'bg-[#d9d9d9]'}`}
       onClick={() => onChange(!checked)}
     >
       <span
-        className={`absolute top-[3px] size-5 rounded-full bg-white transition-[left] duration-200 ease-soft ${checked ? 'left-[21px]' : 'left-[3px]'}`}
+        className={`absolute top-0.75 size-5 rounded-full bg-white transition-[left] duration-200 ease-soft ${checked ? 'left-5.25' : 'left-0.75'}`}
         aria-hidden="true"
       />
     </button>

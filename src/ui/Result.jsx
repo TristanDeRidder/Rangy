@@ -12,7 +12,7 @@ export default function Result({ plan, onCar }) {
     <section className="flex justify-between items-end gap-4 pt-3.5 px-5 short:pt-1.5 wide:p-0" aria-live="polite">
       <div>
         <div className="flex items-baseline gap-2">
-          <span className="font-doto font-black text-[92px] leading-[88px] tracking-[-2px] short:text-[68px] short:leading-[64px] wide:text-[132px] wide:leading-[124px] low:text-[104px] low:leading-[98px]">
+          <span className="font-doto font-black text-[92px] leading-22 tracking-[-2px] short:text-[68px] short:leading-16 wide:text-[132px] wide:leading-31 low:text-[104px] low:leading-24.5">
             {round10(rangeKm.mid)}
           </span>
           <span className="font-mono text-[14px] font-semibold tracking-[0.08em]">KM</span>
@@ -31,7 +31,7 @@ export default function Result({ plan, onCar }) {
           <span className="sr-only">: over de referentiewagen</span>
         </button>
       </div>
-      <ul className="font-mono text-[12px] leading-[20px] tracking-[0.1em] pb-[30px] short:pb-7 text-left" aria-label="Waarmee gerekend is">
+      <ul className="font-mono text-[12px] leading-5 tracking-widest pb-7.5 short:pb-7 text-left" aria-label="Waarmee gerekend is">
         <li>{hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</li>
         <li>{Math.round(mix.snel * 100)} % SNELWEG</li>
         <li>{inputs.tempC} °C</li>

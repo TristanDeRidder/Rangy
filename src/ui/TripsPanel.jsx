@@ -62,7 +62,7 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
   let shownSafe = false;
   let shownHigh = false;
   const cut = (key, text) => (
-    <li key={key} className="flex items-center gap-2.5 pl-0.5 font-mono text-[10px] font-semibold tracking-[0.1em]" aria-hidden="true">
+    <li key={key} className="flex items-center gap-2.5 pl-0.5 font-mono text-[10px] font-semibold tracking-widest" aria-hidden="true">
       <span className="size-3.5 bg-reach shrink-0 relative z-1" />
       <span className="flex-1 border-t-[1.5px] border-dashed border-reach" />
       {text}
@@ -81,12 +81,12 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
         actions={actions}
       />
 
-      <p className="text-[14px] leading-[20px]">Tik op een rit om hem aan te passen. Heen en terug staat standaard aan.</p>
+      <p className="text-[14px] leading-5">Tik op een rit om hem aan te passen.</p>
       <p className={eyebrow}>
         GRENZEN: {hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'} · {plan.inputs.tempC} °C · 10 % RESERVE
       </p>
 
-      <ol className="relative flex flex-col gap-3.5 before:absolute before:left-[8.5px] before:top-[12px] before:bottom-[22px] before:border-l before:border-dashed before:border-ink">
+      <ol className="relative flex flex-col gap-3.5 before:absolute before:left-[8.5px] before:top-3 before:bottom-5.5 before:border-l before:border-dashed before:border-ink">
         {sorted.map((t) => {
           const st = stats[t.id];
           const before = [];
@@ -108,7 +108,7 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
         {!shownSafe && cut('safe', safeText)}
         {!shownHigh && cut('high', highText)}
         <li className="flex items-center gap-3.5">
-          <span className="size-[18px] rounded-full border-[1.5px] border-ink border-dashed bg-white relative z-1" aria-hidden="true" />
+          <span className="size-4.5 rounded-full border-[1.5px] border-ink border-dashed bg-white relative z-1" aria-hidden="true" />
           <button type="button" className="min-h-11 font-mono text-[12px] font-semibold tracking-[0.08em]" onClick={add}>
             + RIT TOEVOEGEN
           </button>
@@ -146,7 +146,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
   return (
     <section className={`rounded-2xl bg-surface border ${open ? 'border-ink' : 'border-line'}`}>
       <button type="button" className="flex items-center gap-3 w-full py-3 pr-3 pl-4 text-left" aria-expanded={open} aria-controls="jouw-situatie" onClick={onToggle}>
-        <span className="flex-1 min-w-0 flex flex-col gap-[3px]">
+        <span className="flex-1 min-w-0 flex flex-col gap-0.75">
           <span className={label}>JOUW SITUATIE</span>
           <span className="text-[14.5px] font-medium truncate">{summary}</span>
         </span>
@@ -162,7 +162,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <p id="laden-label" className={label}>THUIS OF OP HET WERK LADEN</p>
+            <p id="laden-label" className={label}>KAN JE THUIS OF OP HET WERK LADEN?</p>
             <div className="flex gap-1.5" role="group" aria-labelledby="laden-label">
               {CHARGING.map((c) => (
                 <button
@@ -182,7 +182,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
 
           {situation.charging === 'ja' ? (
             <div className="flex items-center gap-3">
-              <div className="flex-1 flex flex-col gap-[3px]">
+              <div className="flex-1 flex flex-col gap-0.75">
                 <p id="voorverwarmen-label" className="font-mono text-[11.5px] tracking-[0.07em]">VOORVERWARMEN AAN DE LADER</p>
                 <p className="text-[12.5px] text-muted leading-[1.35]">Scheelt in de winter, vooral bij korte ritten. Alleen als je thuis of op het werk laadt.</p>
               </div>
@@ -190,14 +190,14 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <p className={label}>WANNEER LAAD JE?</p>
+              <p className={label}>WANNEER LAAD JE NORMAAL?</p>
               <DayChips value={situation.chargeDays} onChange={(chargeDays) => actions.setSituation({ chargeDays })} label="Laaddagen" suggested={suggested} />
               <p className="text-[12.5px] text-muted leading-[1.35]">
                 {situation.chargeDays.length
                   ? 'Je vertrekt op die dagen met 90 %. Volstaat dat niet, dan toont de week een extra laadbeurt.'
                   : suggested.length
-                    ? `Nog niets gekozen: Rangy stelt ${listNl(suggested.map((d) => NAMES[d]))} voor.`
-                    : 'Nog niets gekozen. Met vaste ritten stelt Rangy laaddagen voor.'}
+                    ? `Nog geen dag gekozen: Rangy stelt ${listNl(suggested.map((d) => NAMES[d]))} voor.`
+                    : 'Nog geen dag gekozen. Met vaste ritten stelt Rangy laaddagen voor.'}
               </p>
             </div>
           )}
@@ -219,7 +219,7 @@ function TripItem({ trip, stat, open, onToggle, hasHome, actions }) {
   return (
     <li className="flex gap-3.5 items-start">
       <span
-        className={`size-[18px] shrink-0 rounded-full border-[1.5px] border-ink relative z-1 bg-[radial-gradient(circle,var(--color-ink)_0_4px,#fff_4.5px)] ${open ? 'mt-3.5' : 'mt-[21px]'}`}
+        className={`size-4.5 shrink-0 rounded-full border-[1.5px] border-ink relative z-1 bg-[radial-gradient(circle,var(--color-ink)_0_4px,#fff_4.5px)] ${open ? 'mt-3.5' : 'mt-5.25'}`}
         aria-hidden="true"
       />
       {open ? (
@@ -235,7 +235,7 @@ function TripItem({ trip, stat, open, onToggle, hasHome, actions }) {
             <span className="font-mono text-[13px] font-semibold tracking-[0.09em] truncate">{trip.name.toUpperCase()}</span>
             <span className="flex items-center gap-2 min-w-0">
               {showStatus && (
-                <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.05em]" style={{ background: STATUS_COLOR[stat.status] }}>
+                <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider" style={{ background: STATUS_COLOR[stat.status] }}>
                   {STATUS_LABEL[stat.status].toUpperCase()}
                 </span>
               )}
@@ -309,9 +309,9 @@ function TripEditor({ trip, dest, onToggle, hasHome, actions }) {
       )}
 
       <div className="flex items-center gap-3">
-        <div className="flex-1 flex flex-col gap-[3px]">
+        <div className="flex-1 flex flex-col gap-0.75">
           <p className="font-mono text-[11px] font-medium tracking-[0.07em]">HEEN EN TERUG</p>
-          <p className="text-[12.5px] text-muted leading-[1.35]">Uit voor een rit in één richting, bv. op vakantie.</p>
+          <p className="text-[12.5px] text-muted leading-[1.35]">Zet uit voor een rit in één richting, bv. op vakantie.</p>
         </div>
         <Switch checked={trip.roundTrip} onChange={(roundTrip) => update({ roundTrip })} label="Heen en terug" />
       </div>
@@ -319,13 +319,17 @@ function TripEditor({ trip, dest, onToggle, hasHome, actions }) {
       <div className="flex flex-col gap-1.5">
         <p className={label}>DAGEN</p>
         <DayChips value={trip.days} onChange={(days) => update({ days })} label={`Dagen van ${trip.name}`} />
-        {!trip.days.length && <p className="font-mono text-[10px] text-muted tracking-[0.04em]">GEEN DAG GEKOZEN = AF EN TOE</p>}
+          {trip.days.length === 0 ? (
+            <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT</p>
+          ) : (
+            <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT GEMAAKT OP {daysText(trip.days).toUpperCase()}</p>
+          )}
       </div>
 
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-0.5 pt-3">
         <div className="flex justify-between font-mono text-[10.5px]">
-          <span className="text-muted tracking-[0.1em]">LADING · DEZE RIT</span>
-          <span className="font-semibold tracking-[0.05em]">{extraKg ? `+ ${extraKg} KG` : 'ALLEEN DE BESTUURDER'}</span>
+          <span className="text-muted tracking-widest">LADING VOOR DEZE RIT</span>
+          <span className="font-semibold tracking-wider">{extraKg ? `BESTUURDER + ${extraKg} KG` : 'ALLEEN DE BESTUURDER'}</span>
         </div>
         <Stepper
           id={`passagiers-${trip.id}`}
@@ -372,7 +376,6 @@ function ClearAll({ onClear }) {
 export function TripsFooter({ onDone }) {
   return (
     <>
-      <p className="flex items-center gap-2.5 font-mono text-[12px] tracking-[0.08em]"><IconLock /> GEEN ACCOUNT · BLIJFT OP DIT TOESTEL</p>
       <button type="button" className={`${btnPrimary} justify-center`} onClick={onDone}>TOON OP DE BAAN</button>
     </>
   );

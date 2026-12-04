@@ -109,7 +109,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
               Een eerlijke schatting, geen belofte
             </h2>
             <p className="text-[15px] leading-[1.4]">
-              Rangy rekent met één referentiewagen: een Tesla Model Y Standard RWD met 60 kWh bruikbare batterij. Jouw wagen, je rijstijl en het weer
+              Rangy rekent met één referentiewagen: een Tesla Model Y Standard RWD met 60 kWh bruikbare batterij. Je eigen wagen, je rijstijl en het weer
               kunnen het echte bereik doen afwijken. Daarom toont Rangy een marge in plaats van één getal.
             </p>
             <p className="text-[13.5px] leading-[1.4] text-muted">
@@ -182,7 +182,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
           <>
             <p className={eyebrow}>JOUW VASTE RITTEN</p>
             <h2 id="welkom-titel" ref={headRef} tabIndex={-1} className={`${title} outline-none`}>
-              Welke ritten maak je elke week?
+              Welke ritten maak je wekelijks?
             </h2>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Vaste ritten">
               {[...Object.keys(PRESETS), OTHER].map((key) => {
@@ -193,7 +193,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
                     key={key}
                     type="button"
                     aria-pressed={on}
-                    className={`flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-ink font-mono text-[11.5px] tracking-[0.05em] ${
+                    className={`flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-ink font-mono text-[11.5px] tracking-wider ${
                       on ? 'bg-ink text-white font-semibold' : 'bg-surface'
                     }`}
                     onClick={() => toggle(key)}

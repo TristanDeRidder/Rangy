@@ -36,7 +36,7 @@ function Shell({ header, title, sub, legend, status, charging, onChangeCharging,
       <p className="font-mono text-[10.5px] text-muted tracking-[0.09em]">{header}</p>
       <p className="text-[24px] font-medium leading-tight">{title}</p>
       <p className="text-[14px] text-muted -mt-1">{sub}</p>
-      <ol className="flex justify-between items-stretch pt-1 flex-1 min-h-[100px] max-h-[230px] wide:min-h-[190px]" aria-label="Per dag">
+      <ol className="flex justify-between items-stretch pt-1 flex-1 min-h-25 max-h-57.5 wide:min-h-47.5" aria-label="Per dag">
         {children}
       </ol>
       <p className="font-mono text-[9.5px] text-muted tracking-[0.04em] flex items-center gap-1">{legend}</p>
@@ -56,7 +56,7 @@ function Shell({ header, title, sub, legend, status, charging, onChangeCharging,
 
 function Chip({ color, children }) {
   return (
-    <span className="px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap" style={{ background: color }}>
+    <span className="px-1.75 py-0.75 font-mono text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap" style={{ background: color }}>
       {children}
     </span>
   );
@@ -68,12 +68,12 @@ function Chip({ color, children }) {
  */
 function Bar({ label, top, fill, color, line, strong, outlined, srText }) {
   return (
-    <li className="flex flex-col items-center gap-[5px] w-[30px]">
-      <span className={`h-[14px] font-mono text-[10.5px] text-center ${strong ? 'font-semibold text-ink' : 'text-muted'}`} aria-hidden="true">
+    <li className="flex flex-col items-center gap-1.25 w-7.5">
+      <span className={`h-3.5 font-mono text-[10.5px] text-center ${strong ? 'font-semibold text-ink' : 'text-muted'}`} aria-hidden="true">
         {top}
       </span>
       <span
-        className={`relative flex-1 w-7 rounded-[6px] bg-[#e8e8e8] overflow-hidden ${outlined ? 'border-[1.5px] border-ink' : ''}`}
+        className={`relative flex-1 w-7 rounded-md bg-[#e8e8e8] overflow-hidden ${outlined ? 'border-[1.5px] border-ink' : ''}`}
         aria-hidden="true"
       >
         <span className="absolute inset-x-0 bottom-0" style={{ height: `${Math.min(100, fill * 100)}%`, background: color }} />

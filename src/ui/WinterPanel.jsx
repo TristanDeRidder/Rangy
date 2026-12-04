@@ -13,7 +13,7 @@ function Blocks({ spec, label }) {
   const cells = spec.flatMap(([color, n]) => Array.from({ length: Math.max(0, n) }, () => color));
   return (
     <div className="flex gap-0.5" role="img" aria-label={label}>
-      {cells.map((c, i) => <span key={i} className="flex-1 h-[22px] max-w-1.5" style={{ background: c }} />)}
+      {cells.map((c, i) => <span key={i} className="flex-1 h-5.5 max-w-1.5" style={{ background: c }} />)}
     </div>
   );
 }
@@ -48,11 +48,11 @@ export default function WinterPanel() {
 
       <div className="flex flex-col gap-3 mt-1.5">
         <div className="flex flex-col gap-1.5">
-          <div className="flex justify-between items-baseline text-[12px]"><span className={mono}>20 °C</span><span className="font-doto font-black text-[34px] leading-[34px]">{warm}<small className={`${mono} text-[12px] font-semibold`}> KM</small></span></div>
+          <div className="flex justify-between items-baseline text-[12px]"><span className={mono}>20 °C</span><span className="font-doto font-black text-[34px] leading-8.5">{warm}<small className={`${mono} text-[12px] font-semibold`}> KM</small></span></div>
           <Blocks spec={[[COLORS.reach, total]]} label={`Bij 20 °C ongeveer ${warm} km`} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <div className="flex justify-between items-baseline text-[12px]"><span className={mono}>−5 °C</span><span className="font-doto font-black text-[34px] leading-[34px]">{span(city.cold, r5)}<small className={`${mono} text-[12px] font-semibold`}> KM</small></span></div>
+          <div className="flex justify-between items-baseline text-[12px]"><span className={mono}>−5 °C</span><span className="font-doto font-black text-[34px] leading-8.5">{span(city.cold, r5)}<small className={`${mono} text-[12px] font-semibold`}> KM</small></span></div>
           <Blocks
             spec={[[COLORS.reach, keepLow], [COLORS.margin, keepHigh - keepLow], [COLORS.charge, heat], [GREY, cold]]}
             label={`Bij −5 °C ${span(city.cold, r5)} km. Verwarming kost ${span(city.heatLoss)} km, koude batterij ${span(city.coldLoss)} km.`}
@@ -93,7 +93,7 @@ function Explain({ color, title, children }) {
 
 export function WinterFooter() {
   return (
-    <p className="text-[12.5px] leading-[18px] text-muted">
+    <p className="text-[12.5px] leading-4.5 text-muted">
       <strong className={`${mono} text-[12px] text-ink`}>WAAROM EEN MARGE? </strong>
       Studies en metingen verschillen in hoe zuinig de verwarming werkt. Rangy toont daarom een bereik.
     </p>

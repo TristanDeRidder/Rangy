@@ -51,7 +51,7 @@ export default function Panel({ title, kicker, open, onClose, onBack, page, wide
   return (
     <aside
       ref={ref}
-      className={`fixed inset-0 z-10 flex flex-col bg-linear-to-b from-bg-top to-bg-bottom wide:left-auto wide:w-[440px] wide:bg-none wide:bg-surface wide:border-l wide:border-line wide:shadow-[-8px_0_32px_rgb(0_0_0/0.1)] ${
+      className={`fixed inset-0 z-10 flex flex-col bg-linear-to-b from-bg-top to-bg-bottom wide:left-auto wide:w-110 wide:bg-none wide:bg-surface wide:border-l wide:border-line wide:shadow-[-8px_0_32px_rgb(0_0_0/0.1)] ${
         open
           ? 'visible translate-x-0 [transition:translate_350ms_var(--ease-soft)]'
           : 'invisible translate-x-full [transition:translate_350ms_var(--ease-soft),visibility_0s_linear_350ms]'
@@ -61,12 +61,12 @@ export default function Panel({ title, kicker, open, onClose, onBack, page, wide
         {!wide && closeBtn}
         {backBtn}
         <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-          {kicker && <span className="font-mono text-[10.5px] text-muted tracking-[0.1em]">{kicker.toUpperCase()}</span>}
+          {kicker && <span className="font-mono text-[10.5px] text-muted tracking-widest">{kicker.toUpperCase()}</span>}
           <h2 ref={titleRef} tabIndex={-1} className="font-mono text-[13px] font-semibold tracking-[0.12em] outline-none">{title.toUpperCase()}</h2>
         </div>
         {wide && closeBtn}
       </header>
-      <div ref={bodyRef} className="flex-1 overflow-y-auto pt-[18px] px-5 pb-5 wide:px-8 flex flex-col gap-3.5">{children}</div>
+      <div ref={bodyRef} className="flex-1 overflow-y-auto pt-4.5 px-5 pb-5 wide:px-8 flex flex-col gap-3.5">{children}</div>
       {footer && <footer className="pt-3 px-5 pb-[calc(20px+env(safe-area-inset-bottom))] wide:px-8 flex flex-col gap-3">{footer}</footer>}
     </aside>
   );
