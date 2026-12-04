@@ -134,7 +134,7 @@ export const TOPICS = [
     id: 'disclaimer',
     group: 'over',
     title: 'Disclaimer & bronnen',
-    sub: 'Wat Rangy wel en niet belooft',
+    sub: 'Een schatting, geen band met Tesla',
     Body: Disclaimer,
   },
 ];
@@ -279,7 +279,7 @@ function ReferenceCar() {
       />
       <Note>
         Gewicht: Tesla (z.d.). Bruikbare batterij: geschat door EV Database (z.d.). Bereik: berekend met het rekenmodel, vlak, zonder lading en
-        zonder wind, tot de batterij leeg is.
+        zonder wind, tot de batterij leeg is. Rangy staat los van Tesla; zie Disclaimer &amp; bronnen.
       </Note>
       {WHY_THIS_CAR && (
         <>
@@ -674,12 +674,23 @@ const SOURCES = [
 function Disclaimer() {
   return (
     <>
-      <Lead>Rangy geeft een eerlijke schatting, geen belofte.</Lead>
+      <Lead>Rangy geeft een schatting, geen belofte. Vertrouw er niet blindelings op.</Lead>
       <P>
         Alle cijfers gelden voor de referentiewagen. Zeker haalbaar betekent dat je aankomt met nog {RES} % in de batterij; het mogelijke bereik
         gaat tot een lege batterij. Jouw wagen, je rijstijl, het verkeer, wind die anders waait dan voorspeld, hellingen en de staat van de batterij
         kunnen het echte bereik doen afwijken. Gebruik Rangy om te zien wat een EV ongeveer aankan, niet om een rit tot op de kilometer te plannen.
       </P>
+      <P>
+        Onderweg geldt wat je wagen zelf aangeeft: volg het bereik en de batterij op het scherm van je wagen, en plan een laadstop als je twijfelt.
+        Je blijft zelf verantwoordelijk voor je rit en je laadstops.
+      </P>
+      <H>GEEN BAND MET TESLA</H>
+      <P>
+        Rangy is een onafhankelijk studentenproject. Het is niet verbonden met Tesla, Inc. en wordt niet door Tesla gesponsord of goedgekeurd. Tesla
+        en Model Y zijn merken van Tesla, Inc.; Rangy gebruikt die namen alleen om de referentiewagen aan te duiden. Alle cijfers komen uit een eigen
+        rekenmodel op basis van publieke bronnen, niet uit gegevens van Tesla.
+      </P>
+      <H>PRIVACY</H>
       <P>
         Je ritten en je situatie blijven op dit toestel. Rangy vraagt geen account. Voor een route stuurt Rangy alleen het midden van twee gemeenten
         naar GraphHopper, nooit een adres. Voor het weer stuurt Rangy een ruwe locatie (op ± 1 km) of de stad die je kiest naar API Ninjas.

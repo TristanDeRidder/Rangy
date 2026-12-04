@@ -112,6 +112,10 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
               Rangy rekent met één referentiewagen: een Tesla Model Y Standard RWD met 60 kWh bruikbare batterij. Jouw wagen, je rijstijl en het weer
               kunnen het echte bereik doen afwijken. Daarom toont Rangy een marge in plaats van één getal.
             </p>
+            <p className="text-[13.5px] leading-[1.4] text-muted">
+              Rangy is een onafhankelijk studentenproject en staat los van Tesla. Vertrouw er niet blindelings op: volg onderweg het bereik dat je
+              wagen zelf aangeeft en laad bij twijfel.
+            </p>
             <button
               type="button"
               className="self-start min-h-11 font-mono text-[12px] font-semibold tracking-[0.08em] underline underline-offset-3"
