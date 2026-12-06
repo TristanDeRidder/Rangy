@@ -68,7 +68,7 @@ export default function WeatherDialog({ open, onClose, weather }) {
             <IconPin />
             {locating ? 'LOCATIE ZOEKEN…' : 'GEBRUIK MIJN LOCATIE'}
           </button>
-          {geoError && <p className="text-[13px] leading-[18px] text-charge" role="alert">{geoError}</p>}
+          {geoError && <p className="text-[13px] leading-4.5 text-charge" role="alert">{geoError}</p>}
 
           <p className={eyebrow}>OF KIES EEN STAD</p>
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="Stad">
@@ -86,7 +86,7 @@ export default function WeatherDialog({ open, onClose, weather }) {
           </div>
         </section>
 
-        <p className="text-[12.5px] leading-[18px] text-muted">
+        <p className="text-[12.5px] leading-4.5 text-muted">
           Je locatie wordt afgerond tot ongeveer 1 km en enkel gebruikt om het weer op te vragen. Ze blijft op dit toestel.
         </p>
       </div>
@@ -102,12 +102,12 @@ function Current({ weather }) {
     <section className="flex flex-col gap-3" aria-live="polite">
       <p className={eyebrow}>{title}</p>
       {status === 'loading' && <p className={`${mono} text-[13px] text-muted`}>WEER OPHALEN…</p>}
-      {status === 'error' && <p className="text-[13px] leading-[18px] text-charge" role="alert">{error}</p>}
+      {status === 'error' && <p className="text-[13px] leading-4.5 text-charge" role="alert">{error}</p>}
       {status === 'ready' && (
         <>
           <div className="flex items-center gap-3">
             {data.iconUrl && <img src={data.iconUrl} alt="" width="48" height="48" className="size-12" />}
-            <span className="font-doto font-black text-[48px] leading-[44px]">{data.tempC}</span>
+            <span className="font-doto font-black text-[48px] leading-11">{data.tempC}</span>
             <span className="flex flex-col gap-1">
               <span className={`${mono} text-[14px] font-semibold`}>°C</span>
               <span className="text-[14px] first-letter:uppercase">{data.description}</span>

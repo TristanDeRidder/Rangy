@@ -1,22 +1,15 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { buildPlan } from './plan.js';
-import { buildScene } from './buildScene.js';
 import { PRESETS, normalizeTrip, normalizeSituation } from './trips.js';
 import { loadTrips, saveTrips, loadSituation, saveSituation } from './storage.js';
-import { toLegacyTrip, fromLegacyTrips } from './legacy.js';
 import { municipalityByNis } from '../route/municipalities.js';
 import { fetchRoute } from '../route/routeApi.js';
 
 /** Starttemperatuur van de slider, tot het echte weer binnen is (zie weather/useWeather.js). */
 export const TODAY = { tempC: 8 };
 
-/** Ritten bij een eerste bezoek, tot het nieuwe welkomstvenster ritten laat kiezen (formaat v1, worden omgezet). */
-const DEFAULT_TRIPS = [
-  { id: 'werk', name: 'Woon-werk', km: 45, type: 'stad' },
-  { id: 'weekend', name: 'Weekendrit', km: 150, type: 'snelweg' },
-  { id: 'uitstap', name: 'Uitstap', km: 340, type: 'snelweg' },
-  { id: 'vakantie', name: 'Vakantie', km: 600, type: 'snelweg' },
-];
+/** Bij een eerste bezoek zijn er geen ritten: het welkom laat de vaste ritten kiezen (zie WelcomeDialog). */
+const DEFAULT_TRIPS = [];
 
 const storage = () => {
   try {
@@ -29,7 +22,6 @@ const storage = () => {
 /**
  * Houdt de keuzes van de gebruiker bij en geeft terug wat de schermen nodig hebben.
  *  - plan: het rekenmodel v2 (buildPlan): eigen mix, dagen, drukste dag, week, ritten die af en toe terugkomen
- *  - scene: de scène van v1 (buildScene) voor de huidige interface; verdwijnt met de nieuwe schermen
  * Ritten en "Jouw situatie" blijven op het toestel (localStorage), zonder account of server.
  */
 export function useScenario(initial = {}) {
@@ -42,11 +34,6 @@ export function useScenario(initial = {}) {
   const [trips, setTripsState] = useState(() => loadTrips(storage(), DEFAULT_TRIPS));
   const [situation, setSituationState] = useState(() => loadSituation(storage()));
 
-  // alleen voor de interface van v1
-  const [tripType, setTripType] = useState(initial.tripType ?? 'snelweg');
-  const [terrain, setTerrain] = useState(initial.terrain ?? 'vlak');
-  const [passengers, setPassengers] = useState(initial.passengers ?? 0);
-  const [bags, setBags] = useState(initial.bags ?? 0);
 
   /** Alle ritten vervangen (nieuw formaat). Accepteert ook een functie van de huidige ritten. */
   const setTrips = useCallback((next) => {
@@ -124,22 +111,13 @@ export function useScenario(initial = {}) {
     [setSituation, routeTrip],
   );
 
-  /** Ritten uit de huidige Mijn ritten (formaat v1). */
-  const setLegacyTrips = useCallback((list) => setTrips((cur) => fromLegacyTrips(list, cur)), [setTrips]);
-
   const plan = useMemo(
     () => buildPlan({ speedKmh, tempC, wind, trips, situation }),
     [speedKmh, tempC, wind, trips, situation],
   );
 
-  const legacyTrips = useMemo(() => trips.map(toLegacyTrip), [trips]);
-  const scene = useMemo(
-    () => buildScene({ tripType, speedKmh, tempC, terrain, passengers, bags, trips: legacyTrips }),
-    [tripType, speedKmh, tempC, terrain, passengers, bags, legacyTrips],
-  );
-
-  // omstandigheden (ook voor de interface v1, zie Controls); setters van useState veranderen niet
-  const controls = useMemo(() => ({ setSpeedKmh, setTempC, setTripType, setTerrain, setPassengers, setBags }), []);
+  // omstandigheden (zie Controls): snelheid op de snelweg en temperatuur; de wind komt uit het weer (setWind)
+  const controls = useMemo(() => ({ setSpeedKmh, setTempC }), []);
 
   return {
     plan,
@@ -155,8 +133,5 @@ export function useScenario(initial = {}) {
     routeTrip,
     setWind,
     controls,
-    // interface v1, verdwijnt met de nieuwe schermen
-    scene,
-    setLegacyTrips,
   };
 }

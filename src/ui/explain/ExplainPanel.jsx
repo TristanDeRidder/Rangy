@@ -10,7 +10,7 @@ const Chevron = () => (
 function Index({ onTopic }) {
   return (
     <>
-      <p className="text-[15px] leading-[22px]">Hoe Rangy rekent, met welke wagen en wat het bereik verandert.</p>
+      <p className="text-[15px] leading-5.5">Hoe Rangy rekent, met welke wagen en wat het bereik verandert.</p>
       {GROUPS.map((g) => (
         <section key={g.id} className="flex flex-col mt-3" aria-labelledby={`groep-${g.id}`}>
           <h3 id={`groep-${g.id}`} className="font-mono text-[11px] text-muted tracking-[0.12em]">{g.label}</h3>
@@ -25,7 +25,7 @@ function Index({ onTopic }) {
                         <span className="px-1.5 py-0.5 rounded-[3px] bg-ink text-white font-mono text-[9px] font-medium tracking-[0.06em]">▶ VIDEO</span>
                       )}
                     </span>
-                    <span className="text-[13.5px] leading-[18px] text-muted">{t.sub}</span>
+                    <span className="text-[13.5px] leading-4.5 text-muted">{t.sub}</span>
                   </span>
                   <Chevron />
                 </button>
@@ -42,11 +42,11 @@ function Index({ onTopic }) {
  * Inhoud van het Uitleg-paneel: het overzicht, of één onderwerp.
  * Titel, terugknop en sluiten regelt het Panel in App.jsx.
  */
-export default function ExplainPanel({ topic, onTopic, scene }) {
+export default function ExplainPanel({ topic, onTopic, plan }) {
   const t = topic && topicById(topic);
   if (!t) return <Index onTopic={onTopic} />;
   const { Body } = t;
-  return <Body scene={scene} />;
+  return <Body plan={plan} />;
 }
 
 export { topicById };
