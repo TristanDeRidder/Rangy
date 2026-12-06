@@ -71,7 +71,7 @@ function whPerKm(road, variant, c, vw) {
       simulateCycle(expresCycle(c.expresKmh), { tempC: c.tempC, extraKg, wind: vw }, variant.veh).whPerKm,
     );
   }
-  const wh = consumptionWhPerKm({ speedKmh: c.speedKmh, tempC: c.tempC, extraKg, wind: vw }, variant.veh);
+  const wh = consumptionWhPerKm({ speedKmh: c.snelKmh ?? c.speedKmh, tempC: c.tempC, extraKg, wind: vw }, variant.veh);
   return wh * variant.snelFactor;
 }
 
@@ -93,21 +93,31 @@ function roadWhPerKm(road, variant, c, bearingDeg, kase) {
  * Energie voor een reeks stukken weg, in het slechtste en beste geval.
  * Slechtste geval: minst zuinige variant, expresweg 3 km/u boven de limiet, rugwind helpt beperkt.
  * Beste geval: zuinigste variant, expresweg 3 km/u onder de limiet, rugwind volgens de natuurkunde.
- * @param {{ road: 'kom'|'expres'|'snel', km: number, bearingDeg?: number|null }[]} parts
+ * Een stuk route kan een eigen limiet hebben (`limitKmh`, uit de route). Expresweg: die limiet ± 3 km/u, anders
+ * `cond.expresLimitKmh` of de standaardlimiet. Snelweg: de ingestelde snelheid, begrensd op de limiet ± 3 km/u.
+ * @param {{ road: 'kom'|'expres'|'snel', km: number, bearingDeg?: number|null, limitKmh?: number|null }[]} parts
  * @param {{ speedKmh: number, tempC: number, extraKg?: number, expresLimitKmh?: number, wind?: object|null }} cond
  * @returns {{ worst: {wh:number, capWh:number}, best: {wh:number, capWh:number} }}  wh = voor alle km samen
  */
 function partsEnergy(parts, cond) {
-  const limit = cond.expresLimitKmh ?? EXPRES_LIMIT_KMH;
-  const run = (variant, expresKmh, kase) => {
-    const c = { ...cond, expresKmh };
-    const wh = parts.reduce((s, p) => s + (p.km ? p.km * roadWhPerKm(p.road, variant, c, p.bearingDeg, kase) : 0), 0);
+  const fallback = cond.expresLimitKmh ?? EXPRES_LIMIT_KMH;
+  const run = (variant, tolerance, kase) => {
+    const wh = parts.reduce((s, p) => {
+      if (!p.km) return s;
+      const c = {
+        ...cond,
+        expresKmh: (p.limitKmh ?? fallback) + tolerance,
+        // snelweg: de ingestelde snelheid, maar nooit sneller dan de limiet ± 3 km/u van dat stuk (bv. ring aan 70)
+        snelKmh: p.limitKmh != null ? Math.min(cond.speedKmh, p.limitKmh + tolerance) : cond.speedKmh,
+      };
+      return s + p.km * roadWhPerKm(p.road, variant, c, p.bearingDeg, kase);
+    }, 0);
     const capWh = variant.veh.usableKWh * 1000 * capacityFactor(cond.tempC, variant.veh);
     return { wh, capWh };
   };
   const share = (x) => x.wh / x.capWh;
-  const hi = VARIANTS.map((v) => run(v, limit + SPEED_TOLERANCE_KMH, 'worst'));
-  const lo = VARIANTS.map((v) => run(v, limit - SPEED_TOLERANCE_KMH, 'best'));
+  const hi = VARIANTS.map((v) => run(v, SPEED_TOLERANCE_KMH, 'worst'));
+  const lo = VARIANTS.map((v) => run(v, -SPEED_TOLERANCE_KMH, 'best'));
   const worst = hi.reduce((a, b) => (share(b) > share(a) ? b : a));
   const best = lo.reduce((a, b) => (share(b) < share(a) ? b : a));
   return { worst, best };
