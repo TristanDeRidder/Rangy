@@ -13,15 +13,20 @@ import ExplainPanel, { topicById } from './ui/explain/ExplainPanel.jsx';
 import HintDialog from './ui/HintDialog.jsx';
 import WeatherDialog from './ui/WeatherDialog.jsx';
 import WelcomeDialog, { welcomeSeen } from './ui/WelcomeDialog.jsx';
+import ConclusionPanel, { ConclusionFooter } from './ui/ConclusionPanel.jsx';
 import { useSheetDrag } from './ui/useSheetDrag.js';
 import { conclusion } from './scenario/conclusion.js';
 import { IconArrow } from './ui/icons.jsx';
+import { SwapText } from './ui/motion.jsx';
 import { btnPrimary, card } from './ui/cls.js';
 
 const WIDE = '(min-width: 900px)';
 // ruimte voor de ingeklapte dock onderaan (balk 62 + tussenruimte 12 + knop 48 + onderrand 20),
 // tot de echte hoogte gemeten is (zie useDockHeight)
 const DOCK_DEFAULT = 'calc(142px + env(safe-area-inset-bottom))';
+// animatie 4: de balk groeit uit tot het paneel
+const DOCK_TRANSITION =
+  'background-color 120ms, border-color 350ms var(--ease-soft), box-shadow 350ms var(--ease-soft), padding 350ms var(--ease-soft), translate 350ms var(--ease-soft)';
 
 /**
  * Hoogte van de ingeklapte dock, zodat de baan er precies boven past.
@@ -56,10 +61,10 @@ function useMediaQuery(query) {
 
 export default function App() {
   // plan = het rekenmodel (resultaat, baan, week, Mijn ritten, Uitleg)
-  const { plan, trips, situation, controls: setters, setWind, ...actions } = useScenario();
+  const { plan, trips, situation, controls: setters, setWind, guessKm, setGuessKm, ...actions } = useScenario();
   const { setTempC } = setters;
   const wide = useMediaQuery(WIDE);
-  const [view, setView] = useState('overview'); // 'overview' | 'trips' | 'explain'
+  const [view, setView] = useState('overview'); // 'overview' | 'trips' | 'explain' | 'conclusion'
   const [tab, setTab] = useState('baan'); // gsm: 'baan' | 'week'
   const [tripsFocus, setTripsFocus] = useState(null); // wat open staat bij het openen van Mijn ritten: 'situatie' of een rit-id
   const openTrips = (focus = null) => {
@@ -67,9 +72,12 @@ export default function App() {
     setView('trips');
     setSheetOpen(false); // terug van Mijn ritten: omstandigheden dicht, zodat de baan en de week zichtbaar zijn
   };
+  // gsm: Baan en Week staan naast elkaar in een rij die schuift (350 ms); bij vegen volgt de rij de vinger
+  const trackRef = useRef(null);
   const swipe = useSwipe(
     () => setTab('week'),
     () => setTab('baan'),
+    { trackRef, index: tab === 'week' ? 1 : 0, count: 2 },
   );
   const [topic, setTopic] = useState(null); // onderwerp in de Uitleg, null = overzicht
   const [hint, setHint] = useState(null); // onderwerp van de open "?"
@@ -79,6 +87,8 @@ export default function App() {
   const [weatherOpen, setWeatherOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const todayC = weather.status === 'ready' ? weather.data.tempC : undefined;
+  // eerste beeld (baan uitrollen, balkjes vullen) pas als het welkom dicht is
+  const intro = !welcomeOpen;
 
   // nieuw weer binnen (start of andere plaats): temperatuurslider naar vandaag zetten (bereik −10…30 °C)
   useEffect(() => {
@@ -108,11 +118,34 @@ export default function App() {
     if (mainRef.current) mainRef.current.inert = !wide && view !== 'overview';
   }, [wide, view]);
 
-  const cta = (
-    <button type="button" className={`${btnPrimary} justify-between px-5`} onClick={() => (view === 'trips' ? close() : openTrips())} aria-expanded={view === 'trips'}>
-      <span>MIJN RITTEN · {trips.length}</span>
-      <IconArrow />
+  // Conclusie: pas als er een rit met een afstand is. Eerst kijkt de bezoeker naar de baan en de week,
+  // daarna gaat hij met deze knop naar de afsluiter (gekozen na de vergelijking in Figma, v8 optie 1).
+  const hasResult = (plan.busiest?.km ?? 0) > 0 || plan.occasional.some((o) => o.distanceKm > 0);
+  const tripsBtn = (
+    <button
+      type="button"
+      className={
+        hasResult
+          ? 'flex-1 min-w-0 h-12 px-4 rounded-3xl border border-ink bg-surface flex items-center justify-center font-mono text-[12px] font-semibold tracking-[0.12em]'
+          : `${btnPrimary} justify-between px-5`
+      }
+      onClick={() => (view === 'trips' ? close() : openTrips())}
+      aria-expanded={view === 'trips'}
+    >
+      <span className="truncate">MIJN RITTEN · {trips.length}</span>
+      {!hasResult && <IconArrow />}
     </button>
+  );
+  const cta = hasResult ? (
+    <div className="flex gap-2.5">
+      {tripsBtn}
+      <button type="button" className={`${btnPrimary} flex-1 min-w-0 justify-between px-4`} onClick={() => setView('conclusion')} aria-expanded={view === 'conclusion'}>
+        <span>CONCLUSIE</span>
+        <IconArrow />
+      </button>
+    </div>
+  ) : (
+    tripsBtn
   );
 
   return (
@@ -133,11 +166,11 @@ export default function App() {
               {cta}
             </div>
             <div className={`flex justify-center origin-[0%_55%] transition-transform duration-350 ease-soft ${view !== 'overview' ? 'scale-75' : ''}`}>
-              <RoadScene plan={plan} />
+              <RoadScene plan={plan} play={intro} />
             </div>
             {/* laptop: de week staat altijd naast de baan, geen tabs */}
             <section className={`${card} py-2`} aria-label="Jouw week">
-              <WeekCard plan={plan} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
+              <WeekCard plan={plan} active={intro} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
             </section>
           </div>
         ) : (
@@ -153,33 +186,48 @@ export default function App() {
               onChange={setTab}
             />
             {/* vult de ruimte tussen tabs en omstandigheden. Swipen wisselt van tab (tikken op de tabs kan altijd).
+                Baan en Week staan naast elkaar; de rij schuift (animatie 3). Het verborgen paneel is inert.
+                relative: ook absoluut geplaatste delen (sr-only) blijven binnen de rand, anders wordt de pagina breder.
                 Size-container: de baan schaalt mee met de hoogte die overblijft (zie sceneBox in cls.js).
                 Ruimte bovenaan: de labels van verre ritten steken boven de baan uit. */}
-            <div
-              role="tabpanel"
-              id={`overzicht-panel-${tab}`}
-              aria-labelledby={`overzicht-tab-${tab}`}
-              className="flex-1 min-h-0 w-full touch-pan-y overflow-x-hidden overflow-y-auto"
-              {...swipe}
-            >
-              {tab === 'baan' ? (
-                <div className="h-full flex flex-col">
-                  {/* conclusie in gewone taal (zie scenario/conclusion.js); de baan krimpt mee */}
-                  <p className="shrink-0 max-w-88 mx-auto px-2 pt-2.5 pb-2.5 text-center text-balance text-[13.5px] leading-[1.35]">{conclusion(plan)}</p>
+            <div className="relative flex-1 min-h-0 w-full overflow-hidden touch-pan-y" {...swipe}>
+              <div
+                ref={trackRef}
+                className={`flex w-[200%] h-full transition-[translate] duration-350 ease-soft ${tab === 'week' ? '-translate-x-1/2' : ''}`}
+              >
+                <div
+                  role="tabpanel"
+                  id="overzicht-panel-baan"
+                  aria-labelledby="overzicht-tab-baan"
+                  inert={tab === 'baan' ? undefined : 'true'}
+                  className="w-1/2 h-full flex flex-col overflow-x-hidden overflow-y-auto"
+                >
+                  {/* conclusie in gewone taal (zie scenario/conclusion.js), wisselt zacht; de baan krimpt mee */}
+                  <p className="shrink-0 max-w-88 mx-auto px-2 pt-2.5 pb-2.5 text-center text-balance text-[13.5px] leading-[1.35]">
+                    <SwapText mode="fade">{conclusion(plan)}</SwapText>
+                  </p>
                   <div className="flex-1 min-h-0 flex flex-col justify-center pt-9 pb-3 short:pt-8 short:pb-1.5 @container-size">
-                    <RoadScene plan={plan} />
+                    <RoadScene plan={plan} play={intro && tab === 'baan'} />
                   </div>
                 </div>
-              ) : (
-                <WeekCard plan={plan} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
-              )}
+                <div
+                  role="tabpanel"
+                  id="overzicht-panel-week"
+                  aria-labelledby="overzicht-tab-week"
+                  inert={tab === 'week' ? undefined : 'true'}
+                  className="w-1/2 h-full overflow-x-hidden overflow-y-auto"
+                >
+                  <WeekCard plan={plan} active={intro && tab === 'week'} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
+                </div>
+              </div>
             </div>
             <div
               ref={dockRef}
-              className={`fixed inset-x-0 bottom-0 mx-auto max-w-120 flex flex-col gap-3 px-5 pb-[calc(20px+env(safe-area-inset-bottom))] transition-[background,box-shadow,translate] duration-350 ease-soft ${
-                sheetOpen ? 'bg-surface border border-line rounded-t-3xl shadow-[0_-4px_24px_rgb(0_0_0/0.12)] pt-3' : ''
+              className={`fixed inset-x-0 bottom-0 mx-auto max-w-120 flex flex-col gap-3 px-5 pb-[calc(20px+env(safe-area-inset-bottom))] border rounded-t-3xl ${
+                sheetOpen ? 'bg-surface border-line shadow-[0_-4px_24px_rgb(0_0_0/0.12)] pt-3' : 'bg-transparent border-transparent shadow-none pt-0'
               }`}
-              style={{ translate: `0 ${sheetDrag.dy}px`, transition: sheetDrag.dragging ? 'none' : undefined }}
+              // achtergrond snel (120 ms), zodat de baan niet lang door het paneel schemert; de rest 350 ms
+              style={{ translate: `0 ${sheetDrag.dy}px`, transition: sheetDrag.dragging ? 'none' : DOCK_TRANSITION }}
             >
               <Controls
                 variant="sheet"
@@ -209,6 +257,8 @@ export default function App() {
         situation={situation}
         trips={trips}
         actions={actions}
+        guessKm={guessKm}
+        onGuess={setGuessKm}
         onDone={(other) => {
           setWelcomeOpen(false);
           // "+ andere": een lege rit, meteen open in Mijn ritten
@@ -226,6 +276,15 @@ export default function App() {
 
       <Panel title="Mijn ritten" open={view === 'trips'} onClose={close} wide={wide} footer={<TripsFooter onDone={close} />}>
         <TripsPanel key={tripsFocus ?? 'ritten'} plan={plan} trips={trips} situation={situation} actions={actions} focus={tripsFocus} />
+      </Panel>
+      <Panel
+        title="Conclusie"
+        open={view === 'conclusion'}
+        onClose={close}
+        wide={wide}
+        footer={<ConclusionFooter onDone={close} onTrips={() => openTrips()} />}
+      >
+        <ConclusionPanel plan={plan} guessKm={guessKm} onHint={setHint} onExplain={() => explain('hoe-werkt')} />
       </Panel>
       <Panel
         title={explainTopic ? explainTopic.title : 'Uitleg'}

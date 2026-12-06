@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { STATUS_COLOR } from '../scene/shared/theme.js';
 import { IconBolt } from './icons.jsx';
 
@@ -18,16 +19,51 @@ const CHARGING_TEXT = { ja: 'Je laadt thuis', nee: 'Je laadt niet thuis', onbeke
 /**
  * De week: met thuislader het verbruik per dag, zonder thuislader het batterijniveau en de laaddagen.
  * Leest alleen het plan (buildPlan); rekent zelf niets.
- * @param {{ plan: import('../scenario/types.js').Plan, onChangeCharging: () => void, onAddTrips: () => void }} props
+ * `active`: is de week te zien? De eerste keer vullen de balkjes dan van onder (useGrow).
+ * @param {{ plan: import('../scenario/types.js').Plan, onChangeCharging: () => void, onAddTrips: () => void, active?: boolean }} props
  */
-export default function WeekCard({ plan, onChangeCharging, onAddTrips }) {
+export default function WeekCard({ plan, onChangeCharging, onAddTrips, active = true }) {
   const hasWeekly = plan.days.some((d) => d.trips.length);
+  const grow = useGrow(active && hasWeekly);
   if (!hasWeekly) return <EmptyWeek onAddTrips={onAddTrips} />;
   return plan.charging === 'ja' ? (
-    <DailyWeek plan={plan} onChangeCharging={onChangeCharging} />
+    <DailyWeek plan={plan} onChangeCharging={onChangeCharging} grow={grow} />
   ) : (
-    <ChargingWeek plan={plan} onChangeCharging={onChangeCharging} />
+    <ChargingWeek plan={plan} onChangeCharging={onChangeCharging} grow={grow} />
   );
+}
+
+// De balkjes vullen maar één keer per bezoek van onder; daarna bewegen ze alleen naar een nieuwe hoogte.
+let weekGrown = false;
+const GROW_MS = 500;
+const STAGGER_MS = 40;
+const BOLT_MS = 300;
+
+/**
+ * Animatie 2: 'wait' (leeg, nog niet te zien), 'grow' (eerste keer vullen, 40 ms tussen de dagen), 'done'.
+ * Twee frames wachten, zodat de lege balkjes eerst getekend zijn en de overgang dan kan lopen.
+ * @returns {'wait'|'grow'|'done'}
+ */
+function useGrow(active) {
+  const [state, setState] = useState(() => (weekGrown ? 'done' : 'wait'));
+  useEffect(() => {
+    if (!active || state !== 'wait') return undefined;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setState('grow'));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [active, state]);
+  useEffect(() => {
+    if (state !== 'grow') return undefined;
+    weekGrown = true;
+    const t = setTimeout(() => setState('done'), 6 * STAGGER_MS + GROW_MS + BOLT_MS + 100);
+    return () => clearTimeout(t);
+  }, [state]);
+  return state;
 }
 
 function Shell({ header, title, sub, legend, status, charging, onChangeCharging, children, extra }) {
@@ -64,19 +100,42 @@ function Chip({ color, children }) {
 
 /**
  * Eén dag: label boven, staaf met vulling van onder, lijn voor de reserve, dag eronder.
- * @param {{ label: string, top: React.ReactNode, fill: number, color: string, line: number, strong?: boolean, outlined?: boolean, srText: string }} p
+ * Op een laaddag (bolt) staat er een bliksem in plaats van het percentage; die springt zacht tevoorschijn
+ * (de eerste keer net nadat het balkje vol is) en vervaagt als de laaddag wegvalt.
+ * @param {{ label: string, top: React.ReactNode, fill: number, color: string, line: number, strong?: boolean, outlined?: boolean,
+ *   bolt?: boolean, i: number, grow: 'wait'|'grow'|'done', srText: string }} p
  */
-function Bar({ label, top, fill, color, line, strong, outlined, srText }) {
+function Bar({ label, top, fill, color, line, strong, outlined, bolt = false, i, grow, srText }) {
+  const first = grow === 'grow';
+  const boltShown = bolt && grow !== 'wait';
+  const boltDelay = first ? i * STAGGER_MS + GROW_MS : 0;
   return (
     <li className="flex flex-col items-center gap-1.25 w-7.5">
-      <span className={`h-3.5 font-mono text-[10.5px] text-center ${strong ? 'font-semibold text-ink' : 'text-muted'}`} aria-hidden="true">
-        {top}
+      <span className={`h-3.5 grid place-items-center font-mono text-[10.5px] text-center ${strong ? 'font-semibold text-ink' : 'text-muted'}`} aria-hidden="true">
+        <span className={`[grid-area:1/1] transition-opacity duration-250 ease-soft ${bolt ? 'opacity-0' : ''}`}>{top}</span>
+        <span
+          className={`[grid-area:1/1] flex ${boltShown ? 'scale-100 opacity-100' : 'scale-20 opacity-0'}`}
+          style={{
+            transition: boltShown
+              ? `scale ${BOLT_MS}ms var(--ease-back) ${boltDelay}ms, opacity 100ms ease-out ${boltDelay}ms`
+              : 'scale 250ms var(--ease-soft), opacity 250ms var(--ease-soft)',
+          }}
+        >
+          <IconBolt />
+        </span>
       </span>
       <span
         className={`relative flex-1 w-7 rounded-md bg-[#e8e8e8] overflow-hidden ${outlined ? 'border-[1.5px] border-ink' : ''}`}
         aria-hidden="true"
       >
-        <span className="absolute inset-x-0 bottom-0" style={{ height: `${Math.min(100, fill * 100)}%`, background: color }} />
+        <span
+          className="absolute inset-x-0 bottom-0"
+          style={{
+            height: grow === 'wait' ? 0 : `${Math.min(100, fill * 100)}%`,
+            background: color,
+            transition: first ? `height ${GROW_MS}ms var(--ease-soft) ${i * STAGGER_MS}ms` : 'height 250ms var(--ease-soft), background-color 250ms',
+          }}
+        />
         <span className="absolute inset-x-0 h-[1.5px] bg-ink/50" style={{ bottom: `${line * 100}%` }} />
       </span>
       <span className={`font-mono text-[11px] tracking-[0.06em] ${strong ? 'font-semibold' : ''}`} aria-hidden="true">
@@ -88,7 +147,7 @@ function Bar({ label, top, fill, color, line, strong, outlined, srText }) {
 }
 
 /** Met thuislader: elke dag begint vol. Staaf = batterijverbruik van die dag, lijn = 90 %. */
-function DailyWeek({ plan, onChangeCharging }) {
+function DailyWeek({ plan, onChangeCharging, grow }) {
   const busiest = plan.busiest;
   const isBusiest = (d) => busiest && d.trips.length && Math.abs(d.share.worst - busiest.share.worst) < 1e-9;
   const busiestNames = plan.days.filter(isBusiest).map((d) => DAY_NAMES[d.day]);
@@ -103,11 +162,13 @@ function DailyWeek({ plan, onChangeCharging }) {
       charging={CHARGING_TEXT.ja}
       onChangeCharging={onChangeCharging}
     >
-      {plan.days.map((d) => {
+      {plan.days.map((d, i) => {
         const strong = isBusiest(d);
         return (
           <Bar
             key={d.day}
+            i={i}
+            grow={grow}
             label={d.label}
             top={pct(d.share.worst)}
             fill={d.share.worst}
@@ -124,7 +185,7 @@ function DailyWeek({ plan, onChangeCharging }) {
 }
 
 /** Zonder (zekere) thuislader: batterij op het einde van elke dag, laaddagen met een bliksem. */
-function ChargingWeek({ plan, onChangeCharging }) {
+function ChargingWeek({ plan, onChangeCharging, grow }) {
   const { week, charging } = plan;
   const chargeDays = week.days.filter((d) => d.charged).map((d) => DAY_NAMES[d.day]);
   const extraDays = week.days.filter((d) => d.extra).map((d) => DAY_NAMES[d.day]);
@@ -164,14 +225,17 @@ function ChargingWeek({ plan, onChangeCharging }) {
       onChangeCharging={onChangeCharging}
       extra={compare}
     >
-      {week.days.map((d) => {
+      {week.days.map((d, i) => {
         const color = d.extra ? STATUS_COLOR.laadstop : d.end < LOW_LEVEL ? STATUS_COLOR.marge : STATUS_COLOR.haalbaar;
         const strong = d.charged || d.extra;
         return (
           <Bar
             key={d.day}
+            i={i}
+            grow={grow}
             label={d.label}
-            top={strong ? <IconBolt /> : pct(d.end)}
+            top={pct(d.end)}
+            bolt={strong}
             fill={d.end}
             color={color}
             line={0.1}

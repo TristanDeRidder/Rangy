@@ -1,6 +1,6 @@
 import Slider from './Slider.jsx';
 import { HintButton } from './HintDialog.jsx';
-import { IconChevronDown, IconChevronUp, IconWind } from './icons.jsx';
+import { IconChevronUp, IconWind } from './icons.jsx';
 import { card, eyebrow, mono } from './cls.js';
 import { SPEED_TOLERANCE_KMH } from '../scenario/roads.js';
 
@@ -15,8 +15,8 @@ const note = 'font-mono text-[10.5px] text-muted tracking-[0.06em]';
 
 const COMPASS = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
 /** Windrichting in woorden: waar de wind vandaan komt (zoals in het weerbericht). */
-const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
-const windKmh = (wind) => Math.round(wind.speedMs * 3.6);
+export const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+export const windKmh = (wind) => Math.round(wind.speedMs * 3.6);
 
 /** Wind als tekst: "18 KM/U · ZW", "WINDSTIL", of null als het weer (nog) niet geladen is. */
 function windText(wind, weatherReady) {
@@ -94,6 +94,8 @@ function Fields({ inputs, weatherReady, setSpeedKmh, setTempC, todayC, onHint })
  * Omstandigheden.
  *  - variant "sheet" (gsm): ingeklapt als balk met de huidige instellingen, uitgeklapt als paneel.
  *    Open- en dichtvegen kan via de greep en de kop (dragHandlers, zie useSheetDrag).
+ *    Animatie 4: de balk groeit uit tot het paneel (350 ms): de rand van de balk vervaagt, het paneel komt op
+ *    zijn plaats, de velden schuiven binnen, "SLUITEN" verschijnt en het pijltje draait.
  *  - variant "panel" (laptop): altijd open.
  * @param {{ variant: 'sheet'|'panel', open?: boolean, onToggle?: Function, inputs: object, weatherReady: boolean }} props
  */
@@ -114,10 +116,16 @@ export default function Controls({ variant, open, onToggle, dragHandlers, inputs
     <section className="flex flex-col">
       {/* greep + kop: hier kan je vegen (touch-none: de browser scrolt dan niet mee) */}
       <div className="flex flex-col touch-none" {...dragHandlers}>
-        {open && <div className="w-12 h-1.25 mb-3.5 rounded-full bg-[#b8b8b8] self-center" aria-hidden="true" />}
+        <div className={`grid transition-[grid-template-rows,opacity] duration-350 ease-soft ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0'}`} aria-hidden="true">
+          <div className="min-h-0 overflow-hidden flex justify-center">
+            <div className="w-12 h-1.25 mb-3.5 rounded-full bg-[#b8b8b8]" />
+          </div>
+        </div>
         <button
           type="button"
-          className={`flex justify-between items-center gap-3 w-full bg-surface text-left ${open ? '' : `${card} py-3 pr-3 pl-4`}`}
+          className={`flex justify-between items-center gap-3 w-full text-left border rounded-2xl transition-[background-color,border-color,padding] duration-350 ease-soft ${
+            open ? 'bg-transparent border-transparent p-0' : `${card} py-3 pr-3 pl-4`
+          }`}
           aria-expanded={open}
           aria-controls="omstandigheden"
           onClick={onToggle}
@@ -126,15 +134,19 @@ export default function Controls({ variant, open, onToggle, dragHandlers, inputs
             <span className={eyebrow}>OMSTANDIGHEDEN</span>
             <span className={`${mono} font-semibold`}>{summary}</span>
           </span>
-          {open ? (
-            <span className="h-9 shrink-0 inline-flex items-center gap-1 pl-3 pr-2 rounded-full bg-[#efefef] font-mono text-[11px] font-semibold tracking-[0.06em]">
-              SLUITEN <IconChevronDown />
+          {/* rondje met pijltje; open groeit het tot "SLUITEN ⌄" */}
+          <span
+            className={`h-9 min-w-9 shrink-0 inline-flex items-center justify-center rounded-full bg-[#efefef] font-mono text-[11px] font-semibold tracking-[0.06em] transition-[padding] duration-350 ease-soft ${
+              open ? 'pl-3 pr-2' : 'px-2.25'
+            }`}
+          >
+            <span className={`grid transition-[grid-template-columns,opacity] duration-350 ease-soft ${open ? 'grid-cols-[1fr]' : 'grid-cols-[0fr] opacity-0'}`}>
+              <span className="min-w-0 overflow-hidden whitespace-nowrap">SLUITEN&nbsp;</span>
             </span>
-          ) : (
-            <span className="size-9 shrink-0 rounded-full bg-[#efefef] grid place-items-center">
+            <span className={`flex transition-[rotate] duration-350 ease-soft ${open ? 'rotate-180' : ''}`}>
               <IconChevronUp />
             </span>
-          )}
+          </span>
         </button>
       </div>
       <div id="omstandigheden" className={`grid transition-[grid-template-rows,opacity] duration-350 ease-soft ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`} inert={open ? undefined : 'true'}>
