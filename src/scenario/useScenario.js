@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { buildPlan } from './plan.js';
 import { PRESETS, normalizeTrip, normalizeSituation } from './trips.js';
-import { loadTrips, saveTrips, loadSituation, saveSituation } from './storage.js';
+import { loadTrips, saveTrips, loadSituation, saveSituation, loadGuess, saveGuess } from './storage.js';
 import { municipalityByNis } from '../route/municipalities.js';
 import { fetchRoute } from '../route/routeApi.js';
 
@@ -22,6 +22,7 @@ const storage = () => {
 /**
  * Houdt de keuzes van de gebruiker bij en geeft terug wat de schermen nodig hebben.
  *  - plan: het rekenmodel v2 (buildPlan): eigen mix, dagen, drukste dag, week, ritten die af en toe terugkomen
+ *  - guessKm: de eigen inschatting uit het welkom, voor de Conclusie-pagina
  * Ritten en "Jouw situatie" blijven op het toestel (localStorage), zonder account of server.
  */
 export function useScenario(initial = {}) {
@@ -33,6 +34,13 @@ export function useScenario(initial = {}) {
   // ritten en situatie (v2)
   const [trips, setTripsState] = useState(() => loadTrips(storage(), DEFAULT_TRIPS));
   const [situation, setSituationState] = useState(() => loadSituation(storage()));
+  // eigen inschatting uit het welkom (km), null = niet gegeven
+  const [guessKm, setGuessState] = useState(() => loadGuess(storage()));
+  const setGuessKm = useCallback((km) => {
+    const v = Number.isFinite(km) ? km : null;
+    saveGuess(storage(), v);
+    setGuessState(v);
+  }, []);
 
 
   /** Alle ritten vervangen (nieuw formaat). Accepteert ook een functie van de huidige ritten. */
@@ -132,6 +140,8 @@ export function useScenario(initial = {}) {
     setHome,
     routeTrip,
     setWind,
+    guessKm,
+    setGuessKm,
     controls,
   };
 }

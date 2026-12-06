@@ -7,6 +7,8 @@ import { normalizeTrip, migrateTrip, normalizeSituation } from './trips.js';
 
 export const TRIPS_KEY = 'rangy.v2.trips';
 export const SITUATION_KEY = 'rangy.v2.situation';
+/** Eigen inschatting uit het welkom (km), voor de vergelijking op de Conclusie-pagina. */
+export const GUESS_KEY = 'rangy.v2.guess';
 /** Ritten uit versie 1 ({ id, name, km, type }). Blijven staan, zodat terugkeren naar v1 kan. */
 export const TRIPS_KEY_V1 = 'rangy.trips';
 
@@ -49,3 +51,11 @@ export function loadSituation(storage) {
 }
 
 export const saveSituation = (storage, situation) => write(storage, SITUATION_KEY, situation);
+
+/** Eigen inschatting (km), of null: niet gevraagd of overgeslagen. */
+export function loadGuess(storage) {
+  const v = read(storage, GUESS_KEY);
+  return Number.isFinite(v?.km) ? v.km : null;
+}
+
+export const saveGuess = (storage, km) => write(storage, GUESS_KEY, { km: Number.isFinite(km) ? km : null });
