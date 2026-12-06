@@ -1,8 +1,11 @@
+import { RollingNumber, SwapText } from './motion.jsx';
+
 const round10 = (km) => Math.round(km / 10) * 10;
 
 /**
  * Het resultaat: het grote getal (bereik met je eigen mix van wegen) en de marge.
  * Rechts: de mix en de temperatuur waarmee gerekend is.
+ * Verandert er iets (slider, weer), dan rolt het getal als een teller en schuiven de regels mee (motion.jsx).
  * @param {{ plan: import('../scenario/types.js').Plan, onCar: () => void }} props
  */
 export default function Result({ plan, onCar }) {
@@ -13,12 +16,12 @@ export default function Result({ plan, onCar }) {
       <div>
         <div className="flex items-baseline gap-2">
           <span className="font-doto font-black text-[92px] leading-22 tracking-[-2px] short:text-[68px] short:leading-16 wide:text-[132px] wide:leading-31 low:text-[104px] low:leading-24.5">
-            {round10(rangeKm.mid)}
+            <RollingNumber value={round10(rangeKm.mid)} />
           </span>
           <span className="font-mono text-[14px] font-semibold tracking-[0.08em]">KM</span>
         </div>
         <p className="font-mono text-[13px] text-muted tracking-[0.08em] mt-1.5 short:mt-0.5">
-          TUSSEN {round10(rangeKm.low)} EN {round10(rangeKm.high)} KM
+          <SwapText>{`TUSSEN ${round10(rangeKm.low)} EN ${round10(rangeKm.high)} KM`}</SwapText>
         </p>
         {/* Het getal geldt voor één wagen: altijd zichtbaar, klik voor Uitleg › Referentiewagen */}
         <button
@@ -34,7 +37,9 @@ export default function Result({ plan, onCar }) {
       <ul className="font-mono text-[12px] leading-5 tracking-widest pb-7.5 short:pb-7 text-left" aria-label="Waarmee gerekend is">
         <li>{hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</li>
         <li>{Math.round(mix.snel * 100)} % SNELWEG</li>
-        <li>{inputs.tempC} °C</li>
+        <li>
+          <SwapText>{`${inputs.tempC} °C`}</SwapText>
+        </li>
       </ul>
     </section>
   );

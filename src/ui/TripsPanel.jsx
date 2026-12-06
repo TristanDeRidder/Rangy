@@ -7,7 +7,8 @@ import PlaceSearch from './PlaceSearch.jsx';
 import DayChips from './DayChips.jsx';
 import Stepper from './Stepper.jsx';
 import Switch from './Switch.jsx';
-import { IconChevronDown, IconChevronUp, IconLock } from './icons.jsx';
+import { IconChevronDown, IconLock } from './icons.jsx';
+import { useHeightTransition } from './motion.jsx';
 import { btnPrimary, eyebrow } from './cls.js';
 
 const round10 = (km) => Math.round(km / 10) * 10;
@@ -43,7 +44,12 @@ const CHARGING = [
  */
 export default function TripsPanel({ plan, trips, situation, actions, focus }) {
   const [openId, setOpenId] = useState(focus ?? null);
-  const toggle = (id) => setOpenId((cur) => (cur === id ? null : id));
+  // welke ritten net open- of dichtklapten: hun pijltje draait mee (animatie 5)
+  const [changed, setChanged] = useState([]);
+  const toggle = (id) => {
+    setChanged([openId, id]);
+    setOpenId((cur) => (cur === id ? null : id));
+  };
   const stats = plan.tripStats;
   // volgorde van licht naar zwaar, maar alleen opnieuw sorteren bij het open- of dichtklappen:
   // anders springt een rit weg terwijl je hem aanpast
@@ -56,6 +62,7 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
 
   const add = () => {
     const t = actions.addTrip({ name: 'Nieuwe rit', km: 0, days: [] });
+    setChanged([openId, t.id]);
     setOpenId(t.id);
   };
 
@@ -101,7 +108,7 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
           return (
             <Fragment key={t.id}>
               {before}
-              <TripItem trip={t} stat={st} open={openId === t.id} onToggle={() => toggle(t.id)} hasHome={situation.home != null} actions={actions} />
+              <TripItem trip={t} stat={st} open={openId === t.id} flip={changed.includes(t.id)} onToggle={() => toggle(t.id)} hasHome={situation.home != null} actions={actions} />
             </Fragment>
           );
         })}
@@ -123,10 +130,15 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
 /**
  * Rondje met pijltje, zelfde als bij Omstandigheden: na de gebruikerstest hebben Jouw situatie en elke rit
  * dezelfde kaart als de balk Omstandigheden, zodat gebruikers één aantikbaar element leren herkennen.
- * Pijltje naar beneden = klapt naar beneden open.
+ * Pijltje naar beneden = klapt naar beneden open; open draait het naar boven (350 ms).
+ * `flip`: het rondje is net nieuw getekend door het open- of dichtklappen (rit): draai dan vanuit de vorige stand.
  */
-const ToggleCircle = ({ open }) => (
-  <span className="size-9 shrink-0 rounded-full bg-[#efefef] grid place-items-center">{open ? <IconChevronUp /> : <IconChevronDown />}</span>
+const ToggleCircle = ({ open, flip = false }) => (
+  <span className="size-9 shrink-0 rounded-full bg-[#efefef] grid place-items-center">
+    <span className={`flex transition-[rotate] duration-350 ease-soft ${open ? 'rotate-180' : ''} ${flip ? (open ? 'animate-chev-open' : 'animate-chev-close') : ''}`}>
+      <IconChevronDown />
+    </span>
+  </span>
 );
 
 /** "Jouw situatie": thuisgemeente, laden (en laaddagen of voorverwarmen). */
@@ -135,6 +147,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
   const charging = CHARGING.find((c) => c.id === situation.charging);
   const summary = [home?.name ?? 'Nog geen gemeente', charging.text, situation.preheat ? 'voorverwarmen' : null].filter(Boolean).join(' · ');
   const [homeStatus, setHomeStatus] = useState(null);
+  const ref = useHeightTransition(open);
 
   const chooseHome = async (nis) => {
     setHomeStatus('Routes worden opnieuw berekend…');
@@ -144,7 +157,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
   };
 
   return (
-    <section className={`rounded-2xl bg-surface border ${open ? 'border-ink' : 'border-line'}`}>
+    <section ref={ref} className={`rounded-2xl bg-surface border transition-[border-color] duration-350 ease-soft ${open ? 'border-ink' : 'border-line'}`}>
       <button type="button" className="flex items-center gap-3 w-full py-3 pr-3 pl-4 text-left" aria-expanded={open} aria-controls="jouw-situatie" onClick={onToggle}>
         <span className="flex-1 min-w-0 flex flex-col gap-0.75">
           <span className={label}>JOUW SITUATIE</span>
@@ -153,7 +166,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
         <ToggleCircle open={open} />
       </button>
       {open && (
-        <div id="jouw-situatie" className="flex flex-col gap-3.5 px-3.5 pb-4">
+        <div id="jouw-situatie" className="flex flex-col gap-3.5 px-3.5 pb-4 animate-fade-in">
           <div className="flex flex-col gap-1">
             <PlaceSearch label="VERTREK VANAF" value={situation.home} onSelect={chooseHome} placeholder="Je gemeente" />
             <p className="text-[12.5px] text-muted leading-[1.35]" role="status">
@@ -207,8 +220,12 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
   );
 }
 
-/** Eén rit: ingeklapt een regel, uitgeklapt alle velden. */
-function TripItem({ trip, stat, open, onToggle, hasHome, actions }) {
+/**
+ * Eén rit: ingeklapt een regel, uitgeklapt alle velden.
+ * Animatie 5: de kaart groeit (350 ms) en de ritten eronder schuiven mee, de velden komen binnen, het pijltje draait.
+ */
+function TripItem({ trip, stat, open, flip, onToggle, hasHome, actions }) {
+  const ref = useHeightTransition(open);
   const dest = municipalityByNis(trip.dest);
   const weekly = trip.days.length > 0;
   const showStatus = !weekly || stat.status !== 'haalbaar';
@@ -217,13 +234,13 @@ function TripItem({ trip, stat, open, onToggle, hasHome, actions }) {
     : `${Math.round(stat.distanceKm)} KM · AF EN TOE`;
 
   return (
-    <li className="flex gap-3.5 items-start">
+    <li ref={ref} className="flex gap-3.5 items-start">
       <span
-        className={`size-4.5 shrink-0 rounded-full border-[1.5px] border-ink relative z-1 bg-[radial-gradient(circle,var(--color-ink)_0_4px,#fff_4.5px)] ${open ? 'mt-3.5' : 'mt-5.25'}`}
+        className={`size-4.5 shrink-0 rounded-full border-[1.5px] border-ink relative z-1 bg-[radial-gradient(circle,var(--color-ink)_0_4px,#fff_4.5px)] transition-[margin] duration-350 ease-soft ${open ? 'mt-3.5' : 'mt-5.25'}`}
         aria-hidden="true"
       />
       {open ? (
-        <TripEditor trip={trip} dest={dest} onToggle={onToggle} hasHome={hasHome} actions={actions} />
+        <TripEditor trip={trip} dest={dest} flip={flip} onToggle={onToggle} hasHome={hasHome} actions={actions} />
       ) : (
         <button
           type="button"
@@ -242,14 +259,14 @@ function TripItem({ trip, stat, open, onToggle, hasHome, actions }) {
               <span className="font-mono text-[11px] text-muted tracking-[0.04em] truncate">{sub}</span>
             </span>
           </span>
-          <ToggleCircle open={false} />
+          <ToggleCircle open={false} flip={flip} />
         </button>
       )}
     </li>
   );
 }
 
-function TripEditor({ trip, dest, onToggle, hasHome, actions }) {
+function TripEditor({ trip, dest, flip, onToggle, hasHome, actions }) {
   const [manual, setManual] = useState(!trip.dest && trip.km > 0);
   const [routeMsg, setRouteMsg] = useState(null);
   const update = (patch) => actions.updateTrip(trip.id, patch);
@@ -262,7 +279,7 @@ function TripEditor({ trip, dest, onToggle, hasHome, actions }) {
   };
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col gap-3.5 pt-3 pb-3.5 pr-3 pl-4 bg-surface border border-ink rounded-2xl">
+    <div className="flex-1 min-w-0 flex flex-col gap-3.5 pt-3 pb-3.5 pr-3 pl-4 bg-surface border border-ink rounded-2xl [&>*:not(:first-child)]:animate-fade-in">
       <div className="flex items-center gap-2.5">
         <label className="sr-only" htmlFor={`naam-${trip.id}`}>Naam van de rit</label>
         <input
@@ -272,7 +289,7 @@ function TripEditor({ trip, dest, onToggle, hasHome, actions }) {
           onChange={(e) => update({ name: e.target.value })}
         />
         <button type="button" className="shrink-0" aria-expanded={true} aria-label={`${trip.name} dichtklappen`} onClick={onToggle}>
-          <ToggleCircle open />
+          <ToggleCircle open flip={flip} />
         </button>
       </div>
 

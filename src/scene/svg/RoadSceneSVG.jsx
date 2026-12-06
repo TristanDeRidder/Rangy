@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { perspectiveY } from '../shared/projection.js';
 import { COLORS, STATUS_COLOR, STATUS_LABEL } from '../shared/theme.js';
 import Tag, { tagLayout } from '../shared/Tag.jsx';
 import { rangeLabel, sceneBox, sceneOverlay } from '../../ui/cls.js';
+import { reducedMotion } from '../../ui/motion.jsx';
 
 // Afmetingen van de tekening (zelfde verhoudingen als in Figma)
 const W = 393;
@@ -26,11 +27,14 @@ const pct = (v, total) => `${(v / total) * 100}%`;
  * SVG-weergave van de baan: zeker bereik (groen, met raster), reserve van 10 % (gearceerd),
  * marge (geel) en markeringen voor de drukste dag en de ritten die af en toe terugkomen.
  * De labels staan als HTML erboven (Tag).
- * @param {{ plan: import('../../scenario/types.js').Plan }} props
+ * Eerste beeld: de baan rolt uit vanaf de auto naar voren (useRoadReveal), zodra `play` waar is.
+ * @param {{ plan: import('../../scenario/types.js').Plan, play?: boolean }} props
  */
-export default function RoadSceneSVG({ plan }) {
+export default function RoadSceneSVG({ plan, play = true }) {
   const { rangeKm, rangeT, markers } = plan;
   const [boxRef, k] = useLabelScale();
+  const clipId = `baan-${useId().replace(/:/g, '')}`;
+  const [revealRef, shownAtStart] = useRoadReveal(play);
   const ySafe = yOf(rangeT.safe ?? rangeT.low);
   const yLow = yOf(rangeT.low);
   const yHigh = yOf(rangeT.high);
@@ -74,30 +78,38 @@ export default function RoadSceneSVG({ plan }) {
             <rect width="5" height="5" fill={COLORS.reach} fillOpacity="0.3" />
             <line x1="0" y1="0" x2="0" y2="5" stroke={COLORS.reach} strokeWidth="2.4" />
           </pattern>
+          {/* onthulling: de rechthoek groeit van onder de auto naar de horizon (zie useRoadReveal) */}
+          <clipPath id={clipId}>
+            <rect ref={revealRef} x="0" width={W} y={shownAtStart ? 0 : BOT} height={shownAtStart ? H : H - BOT} />
+          </clipPath>
         </defs>
-        <polygon points={quad(BOT, HOR)} fill={COLORS.road} />
-        <g stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2">
-          <line x1={xAt(-0.95, BOT)} y1={BOT} x2={xAt(-0.95, HOR)} y2={HOR} />
-          <line x1={xAt(0.95, BOT)} y1={BOT} x2={xAt(0.95, HOR)} y2={HOR} />
+
+        {/* De baan zelf rolt uit; de hulplijnen, markeringen en labels staan er meteen */}
+        <g clipPath={`url(#${clipId})`}>
+          <polygon points={quad(BOT, HOR)} fill={COLORS.road} />
+          <g stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2">
+            <line x1={xAt(-0.95, BOT)} y1={BOT} x2={xAt(-0.95, HOR)} y2={HOR} />
+            <line x1={xAt(0.95, BOT)} y1={BOT} x2={xAt(0.95, HOR)} y2={HOR} />
+          </g>
+
+          {/* Zeker bereik met raster, tot de reserve */}
+          <polygon points={quad(BOT, ySafe)} fill={COLORS.reach} fillOpacity="0.3" />
+          <g stroke={COLORS.reach} strokeOpacity="0.9" strokeWidth="1">
+            {along.map((f) => (
+              <line key={f} x1={xAt(f, BOT)} y1={BOT} x2={xAt(f, ySafe)} y2={ySafe} />
+            ))}
+            {cross.map((y) => (
+              <line key={y} x1={xAt(-1, y)} y1={y} x2={xAt(1, y)} y2={y} />
+            ))}
+          </g>
+
+          {/* Reserve van 10 %: gearceerd tussen "zeker met reserve" en "zeker" */}
+          <polygon points={quad(ySafe, yLow)} fill="url(#reserve-hatch)" />
+          <line x1={xAt(-1, yLow)} y1={yLow} x2={xAt(1, yLow)} y2={yLow} stroke={COLORS.reach} strokeWidth="2" />
+
+          {/* Marge */}
+          <polygon points={quad(yLow, yHigh)} fill={COLORS.margin} fillOpacity="0.55" />
         </g>
-
-        {/* Zeker bereik met raster, tot de reserve */}
-        <polygon points={quad(BOT, ySafe)} fill={COLORS.reach} fillOpacity="0.3" />
-        <g stroke={COLORS.reach} strokeOpacity="0.9" strokeWidth="1">
-          {along.map((f) => (
-            <line key={f} x1={xAt(f, BOT)} y1={BOT} x2={xAt(f, ySafe)} y2={ySafe} />
-          ))}
-          {cross.map((y) => (
-            <line key={y} x1={xAt(-1, y)} y1={y} x2={xAt(1, y)} y2={y} />
-          ))}
-        </g>
-
-        {/* Reserve van 10 %: gearceerd tussen "zeker met reserve" en "zeker" */}
-        <polygon points={quad(ySafe, yLow)} fill="url(#reserve-hatch)" />
-        <line x1={xAt(-1, yLow)} y1={yLow} x2={xAt(1, yLow)} y2={yLow} stroke={COLORS.reach} strokeWidth="2" />
-
-        {/* Marge */}
-        <polygon points={quad(yLow, yHigh)} fill={COLORS.margin} fillOpacity="0.55" />
 
         {/* Hulplijnen zeker / mogelijk naar links, reserve naar rechts */}
         <g stroke={COLORS.ink} strokeDasharray="3 3">
@@ -133,6 +145,61 @@ export default function RoadSceneSVG({ plan }) {
       </div>
     </div>
   );
+}
+
+// De baan rolt maar één keer per bezoek uit: niet opnieuw bij elke wijziging of bij het wisselen van tab.
+let roadShown = false;
+const REVEAL_MS = 600;
+const REVEAL_DELAY = 100;
+
+/** cubic-bezier(0.2, 0.8, 0.2, 1), zoals --ease-soft: x(t) oplossen met Newton, dan y(t). */
+function easeSoft(x) {
+  const [x1, y1, x2, y2] = [0.2, 0.8, 0.2, 1];
+  const bez = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
+  const dBez = (t, a, b) => 3 * a * (1 - t) ** 2 + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t ** 2;
+  let t = x;
+  for (let i = 0; i < 8; i += 1) {
+    const d = dBez(t, x1, x2);
+    if (Math.abs(d) < 1e-6) break;
+    t = Math.min(1, Math.max(0, t - (bez(t, x1, x2) - x) / d));
+  }
+  return bez(t, y1, y2);
+}
+
+/**
+ * Animatie 1: de baan rolt uit vanaf de auto naar voren (600 ms), alleen het eerste beeld.
+ * Beweegt de rechthoek van het clipPath rechtstreeks (requestAnimationFrame), zonder React opnieuw te laten
+ * tekenen. Met "minder beweging" staat de baan er meteen.
+ * @returns {[React.RefObject<SVGRectElement>, boolean]} ref voor de rechthoek, en of de baan er bij de start al stond
+ */
+function useRoadReveal(play) {
+  const ref = useRef(null);
+  const [shownAtStart] = useState(() => roadShown);
+  useEffect(() => {
+    const rect = ref.current;
+    if (!play || roadShown || !rect) return undefined;
+    const set = (p) => {
+      const y = BOT * (1 - p);
+      rect.setAttribute('y', y);
+      rect.setAttribute('height', H - y);
+    };
+    if (reducedMotion()) {
+      set(1);
+      roadShown = true;
+      return undefined;
+    }
+    let raf = 0;
+    const t0 = performance.now() + REVEAL_DELAY;
+    const step = (now) => {
+      const p = Math.min(1, Math.max(0, (now - t0) / REVEAL_MS));
+      set(easeSoft(p));
+      if (p < 1) raf = requestAnimationFrame(step);
+      else roadShown = true;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [play]);
+  return [ref, shownAtStart];
 }
 
 /**

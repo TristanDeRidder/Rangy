@@ -25,6 +25,23 @@
   @keyframes sheet-up { from { translate: 0 100%; } }
   @keyframes fade-in { from { opacity: 0; scale: 0.98; } }
 
+  /* animaties uit Figma (Design · v6): regels die wisselen, de conclusie, de pijltjes van een rit */
+  --animate-line-in: line-in 300ms var(--ease-soft);
+  --animate-line-out: line-out 300ms var(--ease-soft) forwards;
+  --animate-swap-in: swap-in 250ms var(--ease-soft);
+  --animate-swap-out: swap-out 250ms var(--ease-soft) forwards;
+  --animate-chev-open: chev-open 350ms var(--ease-soft);
+  --animate-chev-close: chev-close 350ms var(--ease-soft);
+  @keyframes line-in { from { translate: 0 -100%; } }
+  @keyframes line-out { to { translate: 0 100%; } }
+  @keyframes swap-in { from { opacity: 0; } }
+  @keyframes swap-out { to { opacity: 0; } }
+  @keyframes chev-open { from { rotate: 0deg; } }
+  @keyframes chev-close { from { rotate: 180deg; } }
+
+  /* terugvering voor het bliksemsymbool: even iets te groot, dan op zijn plaats */
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   /* zelfde grens als de media query in App.jsx */
   --breakpoint-wide: 900px;
 }
