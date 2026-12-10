@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { topicById } from './explain/topics.jsx';
+import { topicById } from './explain/topics.js';
+import { fill, staticContext } from './explain/context.js';
 import { IconArrow, IconClose } from './icons.jsx';
 
-/** "?" naast een omstandigheid. Zichtbaar 20 px, klikvlak 44 px. */
-export function HintButton({ topic, onHint }) {
+/**
+ * "?" naast een omstandigheid. Zichtbaar 20 px, klikvlak 44 px.
+ * `light`: wit rondje met rand, voor op de grijze achtergrond (bv. Mijn ritten); anders grijs, voor op wit.
+ */
+export function HintButton({ topic, onHint, light = false }) {
   const t = topicById(topic);
   return (
     <button
@@ -13,7 +17,12 @@ export function HintButton({ topic, onHint }) {
       aria-haspopup="dialog"
       aria-label={`Uitleg over ${t.title.toLowerCase()}`}
     >
-      <span className="size-5 rounded-full bg-[#efefef] grid place-items-center font-mono text-[11px] font-semibold" aria-hidden="true">?</span>
+      <span
+        className={`size-5 rounded-full grid place-items-center font-mono text-[11px] font-semibold text-ink ${light ? 'bg-surface border border-line' : 'bg-[#efefef]'}`}
+        aria-hidden="true"
+      >
+        ?
+      </span>
     </button>
   );
 }
@@ -34,7 +43,7 @@ function usePrefersReducedMotion() {
 /**
  * Korte uitleg bij een "?", met video als die er is.
  * Video: kort, zonder geluid, in een lus. Bij "minder beweging" speelt ze niet vanzelf af.
- * "Meer uitleg" opent het onderwerp op de Uitleg-pagina.
+ * "Meer uitleg" opent het onderwerp op de Uitleg-pagina (of het onderwerp in `more`, voor een "?" zonder eigen pagina).
  */
 export default function HintDialog({ topic, onClose, onMore }) {
   const ref = useRef(null);
@@ -79,11 +88,11 @@ export default function HintDialog({ topic, onClose, onMore }) {
               aria-hidden="true"
             />
           )}
-          <p className="text-[15px] leading-5.5">{t.short}</p>
+          <p className="text-[15px] leading-5.5">{fill(t.short, staticContext())}</p>
           <button
             type="button"
             className="h-12 px-5 rounded-3xl border border-ink bg-surface flex items-center justify-between font-mono text-[12px] font-semibold tracking-[0.12em]"
-            onClick={() => onMore(t.id)}
+            onClick={() => onMore(t.more ?? t.id)}
           >
             MEER UITLEG <IconArrow />
           </button>

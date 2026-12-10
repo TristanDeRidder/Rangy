@@ -275,7 +275,7 @@ export default function App() {
       />
 
       <Panel title="Mijn ritten" open={view === 'trips'} onClose={close} wide={wide} footer={<TripsFooter onDone={close} />}>
-        <TripsPanel key={tripsFocus ?? 'ritten'} plan={plan} trips={trips} situation={situation} actions={actions} focus={tripsFocus} />
+        <TripsPanel key={tripsFocus ?? 'ritten'} plan={plan} trips={trips} situation={situation} actions={actions} focus={tripsFocus} onHint={setHint} />
       </Panel>
       <Panel
         title="Conclusie"

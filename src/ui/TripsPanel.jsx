@@ -7,6 +7,7 @@ import PlaceSearch from './PlaceSearch.jsx';
 import DayChips from './DayChips.jsx';
 import Stepper from './Stepper.jsx';
 import Switch from './Switch.jsx';
+import { HintButton } from './HintDialog.jsx';
 import { IconChevronDown, IconLock } from './icons.jsx';
 import { useHeightTransition } from './motion.jsx';
 import { btnPrimary, eyebrow } from './cls.js';
@@ -39,10 +40,11 @@ const CHARGING = [
  * Mijn ritten: "Jouw situatie" bovenaan, daaronder de ritten als uitklapmenu (één tegelijk open),
  * van licht naar zwaar, met de grenzen van het zekere en het mogelijke bereik ertussen.
  * Alles blijft op het toestel (zie scenario/storage.js).
- * @param {{ plan: object, trips: object[], situation: object, actions: object, focus?: string|null }} props
+ * @param {{ plan: object, trips: object[], situation: object, actions: object, focus?: string|null, onHint?: Function }} props
  *        focus: wat bij het openen al open staat, 'situatie' of het id van een rit
+ *        onHint: opent de "?" (bv. uitleg bij de mix van wegen)
  */
-export default function TripsPanel({ plan, trips, situation, actions, focus }) {
+export default function TripsPanel({ plan, trips, situation, actions, focus, onHint }) {
   const [openId, setOpenId] = useState(focus ?? null);
   // welke ritten net open- of dichtklapten: hun pijltje draait mee (animatie 5)
   const [changed, setChanged] = useState([]);
@@ -89,8 +91,11 @@ export default function TripsPanel({ plan, trips, situation, actions, focus }) {
       />
 
       <p className="text-[14px] leading-5">Tik op een rit om hem aan te passen.</p>
-      <p className={eyebrow}>
-        GRENZEN: {hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'} · {plan.inputs.tempC} °C · 10 % RESERVE
+      {/* "?" bij de mix: wat de standaardmix of jouw mix is (onderwerp "mix" in uitleg.json) */}
+      <p className={`${eyebrow} flex flex-wrap items-center gap-x-1.5`}>
+        <span>GRENZEN: {hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</span>
+        {onHint && <HintButton topic="mix" onHint={onHint} light />}
+        <span>· {plan.inputs.tempC} °C · 10 % RESERVE</span>
       </p>
 
       <ol className="relative flex flex-col gap-3.5 before:absolute before:left-[8.5px] before:top-3 before:bottom-5.5 before:border-l before:border-dashed before:border-ink">

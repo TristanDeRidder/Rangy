@@ -61,12 +61,13 @@ src/
     Switch.jsx, Slider.jsx, Stepper.jsx
     Panel.jsx            volledig scherm (gsm) of zijpaneel (laptop)
     WeatherDialog.jsx    stad of locatie voor het weer
-    WinterPanel.jsx      inhoud van Uitleg › Temperatuur, berekend met het model
     HintDialog.jsx       "?" naast een omstandigheid: korte uitleg (+ video) en link naar de Uitleg
     explain/
-      topics.jsx         alle onderwerpen van de Uitleg: titel, korte tekst, video, pagina
+      uitleg.json        alle teksten van de Uitleg: onderwerpen, korte tekst voor de "?", pagina's als blokken, bronnen
+      topics.js          leest uitleg.json (groepen, onderwerpen, topicById)
+      context.js         cijfers voor de plaatshouders in de tekst ({res}, {range.low}, ...), uit het rekenmodel en het plan
       ExplainPanel.jsx   overzicht per groep, of één onderwerp
-      parts.jsx          bouwstenen: balken voor het bereik, tabellen, statuslabels
+      parts.jsx          bouwstenen in één stijl: tekst, tabellen, balken in blokjes van 10 km, labels, bronnen
 ```
 
 ```

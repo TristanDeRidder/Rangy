@@ -1,4 +1,7 @@
-import { GROUPS, TOPICS, topicById } from './topics.jsx';
+import { useMemo } from 'react';
+import { GROUPS, INTRO, TOPICS, topicById } from './topics.js';
+import { Blocks } from './parts.jsx';
+import { planContext } from './context.js';
 
 const Chevron = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -10,7 +13,7 @@ const Chevron = () => (
 function Index({ onTopic }) {
   return (
     <>
-      <p className="text-[15px] leading-5.5">Hoe Rangy rekent, met welke wagen en wat het bereik verandert.</p>
+      <p className="text-[15px] leading-5.5">{INTRO}</p>
       {GROUPS.map((g) => (
         <section key={g.id} className="flex flex-col mt-3" aria-labelledby={`groep-${g.id}`}>
           <h3 id={`groep-${g.id}`} className="font-mono text-[11px] text-muted tracking-[0.12em]">{g.label}</h3>
@@ -39,14 +42,14 @@ function Index({ onTopic }) {
 }
 
 /**
- * Inhoud van het Uitleg-paneel: het overzicht, of één onderwerp.
+ * Inhoud van het Uitleg-paneel: het overzicht, of één onderwerp (uit uitleg.json, zie topics.js).
  * Titel, terugknop en sluiten regelt het Panel in App.jsx.
  */
 export default function ExplainPanel({ topic, onTopic, plan }) {
   const t = topic && topicById(topic);
-  if (!t) return <Index onTopic={onTopic} />;
-  const { Body } = t;
-  return <Body plan={plan} />;
+  const ctx = useMemo(() => planContext(plan), [plan]);
+  if (!t?.blocks) return <Index onTopic={onTopic} />;
+  return <Blocks blocks={t.blocks} ctx={ctx} />;
 }
 
 export { topicById };
