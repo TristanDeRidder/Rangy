@@ -90,7 +90,9 @@ export default function App() {
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const todayC = weather.status === 'ready' ? weather.data.tempC : undefined;
   // eerste beeld (baan uitrollen, balkjes vullen) pas als het welkom dicht is
-  const intro = !welcomeOpen;
+  // "Hoe rekent Rangy?" in het welkom: welkom even dicht, na de Uitleg terug op dezelfde stap (walkthrough #6)
+  const [resumeWelcome, setResumeWelcome] = useState(false);
+  const intro = !welcomeOpen && !resumeWelcome;
 
   // nieuw weer binnen, of terug naar VANDAAG: de temperatuur van vandaag geldt (alleen als de toggle op VANDAAG staat)
   useEffect(() => {
@@ -115,6 +117,13 @@ export default function App() {
   const dockH = useDockHeight(dockRef, !wide && !sheetOpen);
 
   const close = useCallback(() => setView('overview'), []);
+  // Uitleg dicht na "Hoe rekent Rangy?" in het welkom: welkom terug openen (zelfde stap, zelfde keuzes)
+  useEffect(() => {
+    if (resumeWelcome && view !== 'explain') {
+      setResumeWelcome(false);
+      setWelcomeOpen(true);
+    }
+  }, [resumeWelcome, view]);
   /** Uitleg openen, op het overzicht (null) of meteen bij een onderwerp. */
   const explain = (id = null) => {
     setTopic(id);
@@ -258,6 +267,7 @@ export default function App() {
         open={welcomeOpen}
         onClose={() => setWelcomeOpen(false)}
         onMore={() => {
+          setResumeWelcome(true);
           setWelcomeOpen(false);
           explain('hoe-werkt');
         }}

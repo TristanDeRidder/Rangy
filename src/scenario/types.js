@@ -10,7 +10,7 @@ export {};
 
 /**
  * @typedef {{ kom: number, expres: number, snel: number }} RoadMix  aandeel per soort weg, som = 1
- * @typedef {'ja' | 'nee' | 'onbekend'} Charging  thuis of op het werk laden
+ * @typedef {'ja' | 'nee' | 'onbekend'} Charging  thuis een laadpunt; 'onbekend' = nog niet gekozen (rekent zonder thuislader)
  *
  * @typedef {Object} Trip
  * @property {string} id

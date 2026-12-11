@@ -253,7 +253,7 @@ export function buildPlan(input) {
     }),
   );
 
-  // dagelijks laden (thuis of op het werk): elke dag begint vol
+  // dagelijks laden (laadpunt thuis): elke dag begint vol
   const daily = {
     allDaysOk: days.every((d) => !d.status || d.status === 'haalbaar'),
   };

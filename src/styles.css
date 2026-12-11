@@ -85,6 +85,9 @@
   input[type='range']::-moz-range-progress { height: 2px; background: var(--color-ink); }
   input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--color-ink); background: radial-gradient(circle, var(--color-ink) 0 4px, #fff 4.5px); }
   input[type='range']:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; border-radius: 4px; }
+  /* nog niet aangeraakt (welkom, inschatting): handvat wel (zo zie je dat het een slider is), maar geen gevulde lijn */
+  input[type='range'].untouched::-webkit-slider-runnable-track { background: repeating-linear-gradient(90deg, var(--color-ink) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat; }
+  input[type='range'].untouched::-moz-range-progress { background: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {

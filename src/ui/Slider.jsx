@@ -3,8 +3,9 @@
  * Gebouwd op een echte <input type="range">, dus werkt met toetsenbord en schermlezer.
  * `marks` zijn klikbare labels onder de lijn (bv. seizoenen).
  * `hint`: optionele "?"-knop naast het label.
+ * `untouched`: nog niet aangeraakt: handvat zonder gevulde lijn (zie styles.css), schermlezer hoort "nog niet gekozen".
  */
-export default function Slider({ id, label, hint, valueLabel, min, max, step, value, onChange, disabled, ends, marks = [] }) {
+export default function Slider({ id, label, hint, valueLabel, min, max, step, value, onChange, disabled, ends, marks = [], untouched = false }) {
   const frac = (value - min) / (max - min);
   // zelfde positie als het handvat: de duim (20 px) loopt niet tot de uiterste rand
   const at = (v) => `calc(10px + (100% - 20px) * ${(v - min) / (max - min)})`;
@@ -29,6 +30,8 @@ export default function Slider({ id, label, hint, valueLabel, min, max, step, va
           step={step}
           value={value}
           disabled={disabled}
+          className={untouched ? 'untouched' : undefined}
+          aria-valuetext={untouched ? 'nog niet gekozen' : undefined}
           onChange={(e) => onChange(Number(e.target.value))}
         />
       </div>

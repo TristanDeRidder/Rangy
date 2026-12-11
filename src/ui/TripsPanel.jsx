@@ -30,11 +30,12 @@ function daysText(days) {
   return runs.map(([a, b]) => (b - a >= 2 ? `${DAYS[a]}–${DAYS[b]}` : a === b ? DAYS[a] : `${DAYS[a]}, ${DAYS[b]}`)).join(', ');
 }
 
+// Thuis een laadpunt: JA of NEE. Nog niets gekozen ('onbekend') = rekenen zonder thuislader, geen knop ingedrukt.
 const CHARGING = [
   { id: 'ja', label: 'JA', text: 'thuis laden' },
   { id: 'nee', label: 'NEE', text: 'niet thuis laden' },
-  { id: 'onbekend', label: 'WEET IK NOG NIET', text: 'laden: weet ik nog niet' },
 ];
+const CHARGING_NONE = 'laden: nog niet gekozen';
 
 /**
  * Mijn ritten: "Jouw situatie" bovenaan, daaronder de ritten als uitklapmenu (één tegelijk open),
@@ -233,7 +234,7 @@ function AddTrip({ onAdd }) {
 function Situation({ open, onToggle, situation, suggested, actions }) {
   const home = placeOf(situation.home, situation.homePart);
   const charging = CHARGING.find((c) => c.id === situation.charging);
-  const summary = [home?.name ?? 'Nog geen gemeente', charging.text, situation.preheat ? 'voorverwarmen' : null].filter(Boolean).join(' · ');
+  const summary = [home?.name ?? 'Nog geen gemeente', charging?.text ?? CHARGING_NONE, situation.preheat ? 'voorverwarmen' : null].filter(Boolean).join(' · ');
   const [homeStatus, setHomeStatus] = useState(null);
   const ref = useHeightTransition(open);
 
@@ -263,16 +264,14 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <p id="laden-label" className={label}>KAN JE THUIS OF OP HET WERK LADEN?</p>
+            <p id="laden-label" className={label}>HEB JE THUIS EEN LAADPUNT?</p>
             <div className="flex gap-1.5" role="group" aria-labelledby="laden-label">
               {CHARGING.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   aria-pressed={situation.charging === c.id}
-                  className={`h-9 rounded-full border border-ink font-mono text-[10.5px] tracking-[0.04em] aria-pressed:bg-ink aria-pressed:text-white aria-pressed:font-semibold ${
-                    c.id === 'onbekend' ? 'flex-1 px-3' : 'w-16 px-1.5'
-                  }`}
+                  className="h-9 w-16 px-1.5 rounded-full border border-ink font-mono text-[10.5px] tracking-[0.04em] aria-pressed:bg-ink aria-pressed:text-white aria-pressed:font-semibold"
                   onClick={() => actions.setSituation({ charging: c.id })}
                 >
                   {c.label}
@@ -285,7 +284,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
             <div className="flex items-center gap-3">
               <div className="flex-1 flex flex-col gap-0.75">
                 <p id="voorverwarmen-label" className="font-mono text-[11.5px] tracking-[0.07em]">VOORVERWARMEN AAN DE LADER</p>
-                <p className="text-[12.5px] text-muted leading-[1.35]">Scheelt in de winter, vooral bij korte ritten. Alleen als je thuis of op het werk laadt.</p>
+                <p className="text-[12.5px] text-muted leading-[1.35]">Scheelt in de winter, vooral bij korte ritten. Alleen met een laadpunt thuis.</p>
               </div>
               <Switch checked={situation.preheat} onChange={(preheat) => actions.setSituation({ preheat })} label="Voorverwarmen aan de lader" />
             </div>

@@ -10,11 +10,11 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 const LOW_LEVEL = 0.2;
 
 const HEADER = {
-  ja: 'JOUW WEEK · THUIS OF OP HET WERK LADEN',
+  ja: 'JOUW WEEK · THUIS LADEN',
   nee: 'JOUW WEEK · NIET THUIS LADEN',
-  onbekend: 'JOUW WEEK · LADEN: WEET IK NOG NIET',
+  onbekend: 'JOUW WEEK · THUIS LADEN: NIET GEKOZEN',
 };
-const CHARGING_TEXT = { ja: 'Je laadt thuis', nee: 'Je laadt niet thuis', onbekend: 'Nog niet beslist' };
+const CHARGING_TEXT = { ja: 'Je laadt thuis', nee: 'Je laadt niet thuis', onbekend: 'Nog niet gekozen' };
 
 /**
  * De week: met thuislader het verbruik per dag, zonder thuislader het batterijniveau en de laaddagen.

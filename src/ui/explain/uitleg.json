@@ -44,7 +44,7 @@
           ]
         },
         { "type": "h", "text": "JE WEEK" },
-        { "type": "p", "text": "Bij Week zie je wat je ritten over een hele week betekenen. Laad je thuis of op het werk, dan begint elke dag vol en zie je per dag hoeveel van de batterij je gebruikt. Laad je niet thuis, dan zie je hoe vol de batterij elke dag nog is en op welke dagen je laadt." },
+        { "type": "p", "text": "Bij Week zie je wat je ritten over een hele week betekenen. Heb je thuis een laadpunt, dan begint elke dag vol en zie je per dag hoeveel van de batterij je gebruikt. Zonder laadpunt thuis zie je hoe vol de batterij elke dag nog is en op welke dagen je laadt, bv. op het werk of aan een snellader." },
         { "type": "note", "text": "De week rekent met de minst zuinige variant, zodat je niet tekortkomt. Meer bij Laden en voorverwarmen." }
       ]
     },
@@ -61,7 +61,7 @@
         { "type": "p", "text": "Bij Jouw situatie kies je zelf je laaddagen. Op een laaddag vertrek je met {to} %: je laadt vóór de ritten van die dag, bijvoorbeeld 's nachts of 's ochtends aan een publieke laadpaal. Zakt de batterij vóór een rit toch onder {from} %, dan toont Rangy een extra laadbeurt op die dag." },
         { "type": "p", "text": "Kies je geen dagen, dan stelt Rangy ze voor: zo weinig mogelijk laaddagen per week, en bij een gelijk aantal de dagen waarop de batterij het minst diep zakt. Rangy rekent daarvoor elke combinatie van weekdagen door, twee weken na elkaar, en toont de tweede week. Zo hangt het niet af van hoe vol de batterij op de eerste maandag was." },
         { "type": "h", "text": "MET THUISLADER" },
-        { "type": "p", "text": "Laad je thuis of op het werk, dan begint elke dag met een volle batterij. Een dag is zeker haalbaar als hij niet meer dan {maxShare} % van de batterij vraagt." },
+        { "type": "p", "text": "Heb je thuis een laadpunt, dan begint elke dag met een volle batterij. Een dag is zeker haalbaar als hij niet meer dan {maxShare} % van de batterij vraagt." },
         { "type": "h", "text": "KOUDE START" },
         { "type": "p", "text": "Na een tijd stilstaan in de kou moeten het interieur en de batterij eerst opwarmen. Dat kost extra, bovenop de verwarming tijdens het rijden. Rangy telt elke rit als een koude start, en bij heen en terug ook de terugrit: de wagen stond stil op de bestemming." },
         {
