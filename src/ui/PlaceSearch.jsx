@@ -4,7 +4,9 @@ import { IconPlace } from './icons.jsx';
 
 /**
  * Gemeente zoeken (combobox). Zoekt in de lijst in de app zelf: wat je typt gaat niet naar buiten.
- * Pijltjes kiezen, Enter bevestigt, Escape sluit.
+ * Pijltjes kiezen, Enter bevestigt.
+ * Escape tijdens het typen stopt enkel het zoeken (terug naar de gekozen gemeente) en sluit niet het paneel
+ * of het welkom eromheen. Is er niets getypt, dan sluit Escape zoals altijd het paneel.
  * @param {{ label: string, value: number|null, onSelect: (nis: number) => void, disabled?: boolean, placeholder?: string }} props
  */
 export default function PlaceSearch({ label, value, onSelect, disabled, placeholder = 'Gemeente' }) {
@@ -29,7 +31,9 @@ export default function PlaceSearch({ label, value, onSelect, disabled, placehol
     } else if (e.key === 'Enter' && open) {
       e.preventDefault();
       choose(results[active]);
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && query !== null) {
+      e.preventDefault(); // <dialog> (welkom) niet laten sluiten
+      e.stopPropagation(); // Panel (luistert op window) niet laten sluiten
       setQuery(null);
     }
   };

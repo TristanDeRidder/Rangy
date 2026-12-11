@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { STATUS_COLOR, STATUS_LABEL } from '../scene/shared/theme.js';
-import { DAYS } from '../scenario/trips.js';
+import { DAYS, isComplete } from '../scenario/trips.js';
 import { KG_PER_PASSENGER, KG_PER_BAG, MAX_PASSENGERS, MAX_BAGS, extraKgOf } from '../scenario/vehicle.js';
 import { municipalityByNis } from '../route/municipalities.js';
 import PlaceSearch from './PlaceSearch.jsx';
@@ -39,6 +39,7 @@ const CHARGING = [
 /**
  * Mijn ritten: "Jouw situatie" bovenaan, daaronder de ritten als uitklapmenu (één tegelijk open),
  * van licht naar zwaar, met de grenzen van het zekere en het mogelijke bereik ertussen.
+ * Ritten zonder afstand staan onderaan als "nog in te vullen": ze tellen nog niet mee (walkthrough #3).
  * Alles blijft op het toestel (zie scenario/storage.js).
  * @param {{ plan: object, trips: object[], situation: object, actions: object, focus?: string|null, onHint?: Function }} props
  *        focus: wat bij het openen al open staat, 'situatie' of het id van een rit
@@ -55,18 +56,29 @@ export default function TripsPanel({ plan, trips, situation, actions, focus, onH
   const stats = plan.tripStats;
   // volgorde van licht naar zwaar, maar alleen opnieuw sorteren bij het open- of dichtklappen:
   // anders springt een rit weg terwijl je hem aanpast
-  const sortIds = () => [...trips].sort((a, b) => stats[a.id].share.worst - stats[b.id].share.worst).map((t) => t.id);
+  // ook de groep (ingevuld of nog in te vullen) wordt alleen dan bepaald: een rit die je net invult, blijft staan
+  const sortIds = () => {
+    const done = trips.filter(isComplete).sort((a, b) => stats[a.id].share.worst - stats[b.id].share.worst);
+    return { ids: done.map((t) => t.id), todo: trips.filter((t) => !isComplete(t)).map((t) => t.id) };
+  };
   const [order, setOrder] = useState(sortIds);
   useEffect(() => setOrder(sortIds()), [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const byId = Object.fromEntries(trips.map((t) => [t.id, t]));
-  const sorted = [...order.filter((id) => byId[id]), ...trips.map((t) => t.id).filter((id) => !order.includes(id))].map((id) => byId[id]);
-  const hasWeekly = trips.some((t) => t.days.length);
+  const known = new Set([...order.ids, ...order.todo]);
+  const fresh = trips.filter((t) => !known.has(t.id));
+  const sorted = [...order.ids.filter((id) => byId[id]).map((id) => byId[id]), ...fresh.filter(isComplete)];
+  const todoTrips = [...order.todo.filter((id) => byId[id]).map((id) => byId[id]), ...fresh.filter((t) => !isComplete(t))];
+  const hasWeekly = trips.some((t) => t.days.length && isComplete(t));
 
-  const add = () => {
-    const t = actions.addTrip({ name: 'Nieuwe rit', km: 0, days: [] });
+  /** Nieuwe rit met de naam die net ingevuld is, meteen open om aan te vullen (#28). */
+  const add = (name) => {
+    const t = actions.addTrip({ name, km: 0, days: [] });
     setChanged([openId, t.id]);
     setOpenId(t.id);
   };
+  const item = (t) => (
+    <TripItem key={t.id} trip={t} stat={stats[t.id]} open={openId === t.id} flip={changed.includes(t.id)} onToggle={() => toggle(t.id)} hasHome={situation.home != null} actions={actions} />
+  );
 
   let shownSafe = false;
   let shownHigh = false;
@@ -113,18 +125,26 @@ export default function TripsPanel({ plan, trips, situation, actions, focus, onH
           return (
             <Fragment key={t.id}>
               {before}
-              <TripItem trip={t} stat={st} open={openId === t.id} flip={changed.includes(t.id)} onToggle={() => toggle(t.id)} hasHome={situation.home != null} actions={actions} />
+              {item(t)}
             </Fragment>
           );
         })}
         {!shownSafe && cut('safe', safeText)}
         {!shownHigh && cut('high', highText)}
-        <li className="flex items-center gap-3.5">
-          <span className="size-4.5 rounded-full border-[1.5px] border-ink border-dashed bg-white relative z-1" aria-hidden="true" />
-          <button type="button" className="min-h-11 font-mono text-[12px] font-semibold tracking-[0.08em]" onClick={add}>
-            + RIT TOEVOEGEN
-          </button>
-        </li>
+        {todoTrips.length > 0 && (
+          // Scheiding: een nieuwe groep, bewust anders dan de groene stippellijnen van het bereik.
+          <li className="flex flex-col gap-1.5 pl-8 pt-3.5 pb-0.5">
+            <span className="flex items-center gap-2.5 font-mono text-[11px] font-semibold tracking-widest">
+              NOG IN TE VULLEN · {todoTrips.length}
+              <span className="h-[1.5px] flex-1 bg-ink" aria-hidden="true" />
+            </span>
+            <span className="text-[13px] text-muted">
+              {todoTrips.length === 1 ? 'Telt' : 'Tellen'} nog niet mee tot je een afstand invult.
+            </span>
+          </li>
+        )}
+        {todoTrips.map(item)}
+        <AddTrip onAdd={add} />
       </ol>
 
       {trips.length > 0 && <ClearAll onClear={actions.clearTrips} />}
@@ -145,6 +165,69 @@ const ToggleCircle = ({ open, flip = false }) => (
     </span>
   </span>
 );
+
+/**
+ * "+ Rit toevoegen": eerst de naam (#28), dan komt de rit erbij, open om de afstand en de dagen in te vullen.
+ * Enter of TOEVOEGEN voegt toe; Escape of een leeg veld verlaten annuleert.
+ * Escape in het veld sluit enkel het veld (niet het paneel) en zet de focus terug op "+ Rit toevoegen".
+ * Staat het veld niet open, dan sluit Escape zoals altijd het paneel.
+ */
+function AddTrip({ onAdd }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  const btnRef = useRef(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!editing && refocus.current) {
+      refocus.current = false;
+      btnRef.current?.focus();
+    }
+  }, [editing]);
+  const close = () => {
+    setEditing(false);
+    setName('');
+  };
+  const onKeyDown = (e) => {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation(); // anders sluit Panel (luistert op window) meteen mee
+    refocus.current = true;
+    close();
+  };
+  const submit = (e) => {
+    e.preventDefault();
+    const n = name.trim();
+    if (!n) return;
+    onAdd(n);
+    close();
+  };
+  return (
+    <li className="flex items-center gap-3.5">
+      <span className="size-4.5 shrink-0 rounded-full border-[1.5px] border-ink border-dashed bg-white relative z-1" aria-hidden="true" />
+      {editing ? (
+        <form className="flex-1 min-w-0 flex items-center gap-2" onSubmit={submit}>
+          <label className="sr-only" htmlFor="nieuwe-rit">Naam van de nieuwe rit</label>
+          <input
+            id="nieuwe-rit"
+            autoFocus
+            className="flex-1 min-w-0 h-11 px-3 rounded-xl border border-ink bg-surface font-mono text-[16px] font-semibold tracking-[0.06em] uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-muted"
+            placeholder="Naam, bv. Werk of Familie"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={onKeyDown}
+            onBlur={() => !name.trim() && close()}
+          />
+          <button type="submit" disabled={!name.trim()} className="h-11 px-4 rounded-3xl bg-ink text-white font-mono text-[11px] font-semibold tracking-[0.08em] disabled:opacity-40">
+            TOEVOEGEN
+          </button>
+        </form>
+      ) : (
+        <button ref={btnRef} type="button" className="min-h-11 font-mono text-[12px] font-semibold tracking-[0.08em]" onClick={() => setEditing(true)}>
+          + RIT TOEVOEGEN
+        </button>
+      )}
+    </li>
+  );
+}
 
 /** "Jouw situatie": thuisgemeente, laden (en laaddagen of voorverwarmen). */
 function Situation({ open, onToggle, situation, suggested, actions }) {
@@ -233,19 +316,23 @@ function TripItem({ trip, stat, open, flip, onToggle, hasHome, actions }) {
   const ref = useHeightTransition(open);
   const dest = municipalityByNis(trip.dest);
   const weekly = trip.days.length > 0;
-  const showStatus = !weekly || stat.status !== 'haalbaar';
-  const sub = weekly
+  const todo = !isComplete(trip);
+  const showStatus = todo || !weekly || stat.status !== 'haalbaar';
+  let sub = weekly
     ? `${dest ? `→ ${dest.name.toUpperCase()}` : 'ZELF INGEGEVEN'} · ${Math.round(trip.km)} KM · ${daysText(trip.days)}`
     : `${Math.round(stat.distanceKm)} KM · AF EN TOE`;
+  if (todo) sub = weekly ? daysText(trip.days) : 'AF EN TOE';
 
   return (
     <li ref={ref} className="flex gap-3.5 items-start">
       <span
-        className={`size-4.5 shrink-0 rounded-full border-[1.5px] border-ink relative z-1 bg-[radial-gradient(circle,var(--color-ink)_0_4px,#fff_4.5px)] transition-[margin] duration-350 ease-soft ${open ? 'mt-3.5' : 'mt-5.25'}`}
+        className={`size-4.5 shrink-0 rounded-full border-[1.5px] border-ink relative z-1 transition-[margin] duration-350 ease-soft ${
+          todo ? 'border-dashed bg-white' : 'bg-[radial-gradient(circle,var(--color-ink)_0_4px,#fff_4.5px)]'
+        } ${open ? 'mt-3.5' : 'mt-5.25'}`}
         aria-hidden="true"
       />
       {open ? (
-        <TripEditor trip={trip} dest={dest} flip={flip} onToggle={onToggle} hasHome={hasHome} actions={actions} />
+        <TripEditor trip={trip} flip={flip} onToggle={onToggle} hasHome={hasHome} actions={actions} />
       ) : (
         <button
           type="button"
@@ -257,8 +344,8 @@ function TripItem({ trip, stat, open, flip, onToggle, hasHome, actions }) {
             <span className="font-mono text-[13px] font-semibold tracking-[0.09em] truncate">{trip.name.toUpperCase()}</span>
             <span className="flex items-center gap-2 min-w-0">
               {showStatus && (
-                <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider" style={{ background: STATUS_COLOR[stat.status] }}>
-                  {STATUS_LABEL[stat.status].toUpperCase()}
+                <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider" style={{ background: todo ? '#e6e6e6' : STATUS_COLOR[stat.status] }}>
+                  {todo ? 'NOG IN TE VULLEN' : STATUS_LABEL[stat.status].toUpperCase()}
                 </span>
               )}
               <span className="font-mono text-[11px] text-muted tracking-[0.04em] truncate">{sub}</span>
@@ -271,17 +358,9 @@ function TripItem({ trip, stat, open, flip, onToggle, hasHome, actions }) {
   );
 }
 
-function TripEditor({ trip, dest, flip, onToggle, hasHome, actions }) {
-  const [manual, setManual] = useState(!trip.dest && trip.km > 0);
-  const [routeMsg, setRouteMsg] = useState(null);
+function TripEditor({ trip, flip, onToggle, hasHome, actions }) {
   const update = (patch) => actions.updateTrip(trip.id, patch);
   const extraKg = extraKgOf(trip.load);
-
-  const chooseDest = async (nis) => {
-    setRouteMsg('Route berekenen…');
-    const r = await actions.routeTrip(trip.id, nis);
-    setRouteMsg(r.ok ? null : r.error);
-  };
 
   return (
     <div className="flex-1 min-w-0 flex flex-col gap-3.5 pt-3 pb-3.5 pr-3 pl-4 bg-surface border border-ink rounded-2xl [&>*:not(:first-child)]:animate-fade-in">
@@ -298,37 +377,7 @@ function TripEditor({ trip, dest, flip, onToggle, hasHome, actions }) {
         </button>
       </div>
 
-      {manual ? (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`km-${trip.id}`} className={label}>AFSTAND ENKEL</label>
-          <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-ink">
-            <input
-              id={`km-${trip.id}`}
-              type="number"
-              inputMode="numeric"
-              min="0"
-              className="flex-1 min-w-0 bg-transparent font-mono text-[16px] font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-              value={trip.km || ''}
-              onChange={(e) => update({ km: Math.max(0, Number(e.target.value) || 0), dest: null, segments: null })}
-            />
-            <span className="font-mono text-[11px] text-muted" aria-hidden="true">KM</span>
-          </div>
-          <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] tracking-[0.04em]">
-            <span className="font-medium">ZONDER ROUTE: STANDAARDMIX</span>
-            <button type="button" className={link} onClick={() => setManual(false)}>BESTEMMING KIEZEN</button>
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1.5">
-          <PlaceSearch label="BESTEMMING" value={trip.dest} onSelect={chooseDest} disabled={!hasHome} placeholder={hasHome ? 'Gemeente' : 'Kies eerst je thuisgemeente'} />
-          <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] tracking-[0.04em]" role="status">
-            <span className={`font-medium ${routeMsg && routeMsg !== 'Route berekenen…' ? 'text-[#bf3333]' : ''}`}>
-              {routeMsg ?? (dest && trip.segments ? `${Math.round(trip.km)} KM ENKEL · VIA DE ROUTE` : hasHome ? 'NOG GEEN BESTEMMING' : 'THUISGEMEENTE: BIJ JOUW SITUATIE')}
-            </span>
-            <button type="button" className={link} onClick={() => setManual(true)}>ZELF INGEVEN</button>
-          </p>
-        </div>
-      )}
+      <DistanceField trip={trip} hasHome={hasHome} actions={actions} />
 
       <div className="flex items-center gap-3">
         <div className="flex-1 flex flex-col gap-0.75">
@@ -338,15 +387,7 @@ function TripEditor({ trip, dest, flip, onToggle, hasHome, actions }) {
         <Switch checked={trip.roundTrip} onChange={(roundTrip) => update({ roundTrip })} label="Heen en terug" />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <p className={label}>DAGEN</p>
-        <DayChips value={trip.days} onChange={(days) => update({ days })} label={`Dagen van ${trip.name}`} />
-          {trip.days.length === 0 ? (
-            <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT</p>
-          ) : (
-            <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT GEMAAKT OP {daysText(trip.days).toUpperCase()}</p>
-          )}
-      </div>
+      <DaysField trip={trip} actions={actions} />
 
       <div className="flex flex-col gap-0.5 pt-3">
         <div className="flex justify-between font-mono text-[10.5px]">
@@ -400,5 +441,74 @@ export function TripsFooter({ onDone }) {
     <>
       <button type="button" className={`${btnPrimary} justify-center`} onClick={onDone}>TOON OP DE BAAN</button>
     </>
+  );
+}
+
+/**
+ * Afstand van een rit: een bestemming (route vanaf de thuisgemeente) of zelf ingegeven km.
+ * Gedeeld door de rit in Mijn ritten en het welkom (stap 4). Zonder thuisgemeente meteen "zelf ingeven".
+ * @param {{ trip: object, hasHome: boolean, actions: object }} props
+ */
+export function DistanceField({ trip, hasHome, actions }) {
+  const [manual, setManual] = useState(!trip.dest && (trip.km > 0 || !hasHome));
+  const [routeMsg, setRouteMsg] = useState(null);
+  const update = (patch) => actions.updateTrip(trip.id, patch);
+  const dest = municipalityByNis(trip.dest);
+
+  const chooseDest = async (nis) => {
+    setRouteMsg('Route berekenen…');
+    const r = await actions.routeTrip(trip.id, nis);
+    setRouteMsg(r.ok ? null : r.error);
+  };
+
+  return manual ? (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={`km-${trip.id}`} className={label}>AFSTAND ENKEL</label>
+      <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-ink">
+        <input
+          id={`km-${trip.id}`}
+          type="number"
+          inputMode="numeric"
+          min="0"
+          className="flex-1 min-w-0 bg-transparent font-mono text-[16px] font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          value={trip.km || ''}
+          onChange={(e) => update({ km: Math.max(0, Number(e.target.value) || 0), dest: null, segments: null })}
+        />
+        <span className="font-mono text-[11px] text-muted" aria-hidden="true">KM</span>
+      </div>
+      <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] tracking-[0.04em]">
+        <span className="font-medium">ZONDER ROUTE: STANDAARDMIX</span>
+        <button type="button" className={link} onClick={() => setManual(false)}>BESTEMMING KIEZEN</button>
+      </p>
+    </div>
+  ) : (
+    <div className="flex flex-col gap-1.5">
+      <PlaceSearch label="BESTEMMING" value={trip.dest} onSelect={chooseDest} disabled={!hasHome} placeholder={hasHome ? 'Gemeente' : 'Kies eerst je thuisgemeente'} />
+      <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] tracking-[0.04em]" role="status">
+        <span className={`font-medium ${routeMsg && routeMsg !== 'Route berekenen…' ? 'text-[#bf3333]' : ''}`}>
+          {routeMsg ?? (dest && trip.segments ? `${Math.round(trip.km)} KM ENKEL · VIA DE ROUTE` : hasHome ? 'NOG GEEN BESTEMMING' : 'THUISGEMEENTE: BIJ JOUW SITUATIE')}
+        </span>
+        <button type="button" className={link} onClick={() => setManual(true)}>ZELF INGEVEN</button>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Dagen van een rit (elke week), of af en toe als er geen dag gekozen is.
+ * @param {{ trip: object, actions: object }} props
+ */
+export function DaysField({ trip, actions }) {
+  const update = (patch) => actions.updateTrip(trip.id, patch);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className={label}>DAGEN</p>
+      <DayChips value={trip.days} onChange={(days) => update({ days })} label={`Dagen van ${trip.name}`} />
+      {trip.days.length === 0 ? (
+        <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT</p>
+      ) : (
+        <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT GEMAAKT OP {daysText(trip.days).toUpperCase()}</p>
+      )}
+    </div>
   );
 }
