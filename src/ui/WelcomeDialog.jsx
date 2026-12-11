@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PRESETS } from '../scenario/trips.js';
 import PlaceSearch from './PlaceSearch.jsx';
+import { DistanceField, DaysField } from './TripsPanel.jsx';
 import Slider from './Slider.jsx';
 import { GUESS_DEFAULT, GUESS_MAX, GUESS_MIN } from '../scenario/verdict.js';
 import { IconCheck, IconRadio } from './icons.jsx';
@@ -48,18 +49,21 @@ const STEPS = 4;
  *  2. jouw inschatting: hoeveel km haalt een EV volgens jou? Komt terug op de Conclusie-pagina.
  *     Overslaan kan. Het overzicht achter het welkom is vervaagd, zodat het getal de inschatting niet stuurt.
  *  3. jouw situatie: thuisgemeente en laden
- *  4. je vaste ritten, als chips met voorbeeldafstanden
+ *  4. je vaste ritten als chips; één ervan vul je meteen in (bestemming of afstand, dagen; bij "Andere" ook de naam).
+ *     De andere staan in Mijn ritten als "nog in te vullen" en tellen niet mee tot ze een afstand hebben (walkthrough #3, #14).
  * Sluiten (Escape, naast het paneel tikken) mag altijd: dan blijven de standaardwaarden.
  *  - gsm: paneel dat onderaan binnenschuift; laptop: kaart in het midden
  * Gebouwd op <dialog> met showModal(): focus blijft erin.
  * @param {{ open: boolean, onClose: () => void, onMore: () => void, situation: object, trips: object[], actions: object,
- *   guessKm: number|null, onGuess: (km: number|null) => void, onDone: (openTrips: boolean) => void }} props
+ *   guessKm: number|null, onGuess: (km: number|null) => void, onDone: () => void }} props
  */
 export default function WelcomeDialog({ open, onClose, onMore, situation, trips, actions, guessKm, onGuess, onDone }) {
   const ref = useRef(null);
   const headRef = useRef(null);
   const [step, setStep] = useState(0);
-  const [picked, setPicked] = useState([]);
+  const [picked, setPicked] = useState([]); // gekozen chips, in volgorde
+  const [tripOf, setTripOf] = useState({}); // chip → { id, own }: own = hier aangemaakt (dus weg bij uitvinken)
+  const [fillKey, setFillKey] = useState(null); // welke gekozen rit je hier invult
   const [guess, setGuess] = useState(guessKm ?? GUESS_DEFAULT);
 
   useEffect(() => {
@@ -80,15 +84,33 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
   };
 
   const finish = () => {
-    const names = new Set(trips.map((t) => t.name.toLowerCase()));
-    for (const key of picked) {
-      if (key !== OTHER && !names.has(PRESETS[key].name.toLowerCase())) actions.addTrip(key);
-    }
+    // "Andere" zonder naam: toch een herkenbare naam
+    const other = tripOf[OTHER] && trips.find((t) => t.id === tripOf[OTHER].id);
+    if (other && !other.name.trim()) actions.updateTrip(other.id, { name: 'Andere rit' });
     markSeen();
-    onDone(picked.includes(OTHER));
+    onDone();
   };
 
-  const toggle = (key) => setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key]));
+  // Een chip aanvinken maakt de rit meteen aan (zonder afstand: "nog in te vullen", telt niet mee).
+  // Bestaat een rit met dezelfde naam al, dan wordt die gebruikt en niet verwijderd bij uitvinken.
+  const toggle = (key) => {
+    if (picked.includes(key)) {
+      const rest = picked.filter((k) => k !== key);
+      if (tripOf[key]?.own) actions.removeTrip(tripOf[key].id);
+      setTripOf(({ [key]: _gone, ...keep }) => keep);
+      setPicked(rest);
+      if (fillKey === key) setFillKey(rest[0] ?? null);
+      return;
+    }
+    const name = key === OTHER ? null : PRESETS[key].name.toLowerCase();
+    const existing = name && trips.find((t) => t.name.toLowerCase() === name);
+    const id = existing ? existing.id : actions.addTrip(key === OTHER ? { name: '', km: 0, days: [] } : key).id;
+    setTripOf((m) => ({ ...m, [key]: { id, own: !existing } }));
+    setPicked([...picked, key]);
+    if (!fillKey) setFillKey(key);
+  };
+  const chipText = (key) => (key === OTHER ? '+ ANDERE' : (CHIP_LABEL[key] ?? PRESETS[key].name.toUpperCase()));
+  const fillTrip = fillKey && trips.find((t) => t.id === tripOf[fillKey]?.id);
 
   return (
     <dialog
@@ -96,7 +118,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
       onClose={close}
       onClick={(e) => e.target === ref.current && close()}
       aria-labelledby="welkom-titel"
-      className="mx-auto mt-auto mb-0 w-full max-w-120 max-h-[calc(100dvh-24px)] p-0 rounded-t-3xl border border-line bg-surface text-ink shadow-[0_-4px_24px_rgb(0_0_0/0.12)] backdrop:bg-black/45 backdrop:backdrop-blur-xl open:animate-sheet-up wide:m-auto wide:rounded-3xl wide:shadow-[0_8px_32px_rgb(0_0_0/0.16)] wide:open:animate-fade-in"
+      className="mx-auto mt-auto mb-0 w-full max-w-120 max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain p-0 rounded-t-3xl border border-line bg-surface text-ink shadow-[0_-4px_24px_rgb(0_0_0/0.12)] backdrop:bg-black/45 backdrop:backdrop-blur-xl open:animate-sheet-up wide:m-auto wide:rounded-3xl wide:shadow-[0_8px_32px_rgb(0_0_0/0.16)] wide:open:animate-fade-in"
     >
       <div className="flex flex-col gap-3.5 pt-3 px-5 pb-[calc(20px+env(safe-area-inset-bottom))] wide:p-7">
         <div className="w-10 h-1 rounded-full bg-line self-center wide:hidden" aria-hidden="true" />
@@ -245,7 +267,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
             <div className="flex flex-wrap gap-2" role="group" aria-label="Vaste ritten">
               {[...Object.keys(PRESETS), OTHER].map((key) => {
                 const on = picked.includes(key);
-                const text = key === OTHER ? '+ ANDERE' : (CHIP_LABEL[key] ?? PRESETS[key].name.toUpperCase());
+                const text = chipText(key);
                 return (
                   <button
                     key={key}
@@ -262,9 +284,56 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
                 );
               })}
             </div>
-            <p className="text-[13.5px] leading-[1.4] text-muted">
-              Tot je ze invult, rekent Rangy met voorbeeldafstanden. Bij Mijn ritten geef je per rit de bestemming en de dagen.
-            </p>
+            {fillTrip ? (
+              <section className="flex flex-col gap-3 pt-3.5 border-t border-line" aria-labelledby="invullen-titel">
+                <p id="invullen-titel" className={eyebrow}>VUL ER ALVAST ÉÉN IN</p>
+                {picked.length > 1 && (
+                  <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Welke rit vul je in?">
+                    {picked.map((key) => {
+                      const on = key === fillKey;
+                      const t = trips.find((x) => x.id === tripOf[key]?.id);
+                      const text = key === OTHER ? (t?.name.trim() ? t.name.toUpperCase() : 'ANDERE') : chipText(key);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          className={`flex items-center gap-1.5 h-8 px-3 rounded-full border font-mono text-[10.5px] tracking-wider ${
+                            on ? 'border-ink font-semibold' : 'border-line text-muted'
+                          }`}
+                          onClick={() => setFillKey(key)}
+                        >
+                          <IconRadio on={on} />
+                          {text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {fillKey === OTHER && (
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="welkom-naam" className="font-mono text-[10.5px] text-muted tracking-[0.1em]">NAAM VAN DE RIT</label>
+                    <input
+                      id="welkom-naam"
+                      className="h-11 px-3 rounded-xl border border-ink bg-surface font-mono text-[16px] font-semibold tracking-[0.06em] uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-muted"
+                      placeholder="Bv. Werk of Familie"
+                      value={fillTrip.name}
+                      onChange={(e) => actions.updateTrip(fillTrip.id, { name: e.target.value })}
+                    />
+                  </div>
+                )}
+                <DistanceField key={fillTrip.id} trip={fillTrip} hasHome={situation.home != null} actions={actions} />
+                <DaysField trip={fillTrip} actions={actions} />
+                <p className={note}>
+                  {picked.length > 1
+                    ? 'De andere ritten vul je later aan bij Mijn ritten. Zonder afstand tellen ze nog niet mee.'
+                    : 'Zonder afstand telt de rit nog niet mee. Je kan hem ook later invullen bij Mijn ritten.'}
+                </p>
+              </section>
+            ) : (
+              <p className={note}>Kies je ritten. Eén ervan vul je hier meteen in, de rest later bij Mijn ritten.</p>
+            )}
             <div className="flex gap-2.5">
               <button type="button" className={btnBack} onClick={() => setStep(2)}>
                 TERUG

@@ -259,11 +259,7 @@ export default function App() {
         actions={actions}
         guessKm={guessKm}
         onGuess={setGuessKm}
-        onDone={(other) => {
-          setWelcomeOpen(false);
-          // "+ andere": een lege rit, meteen open in Mijn ritten
-          if (other) openTrips(actions.addTrip({ name: 'Andere rit', km: 0, days: [] }).id);
-        }}
+        onDone={() => setWelcomeOpen(false)}
       />
       <HintDialog
         topic={hint}

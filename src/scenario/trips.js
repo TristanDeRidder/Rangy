@@ -32,14 +32,19 @@ export const DEFAULT_SITUATION = { home: null, charging: 'onbekend', chargeDays:
  * Soorten ritten voor de chips in het welkomstvenster.
  * Afstanden, dagen en mix zijn voorbeeldwaarden tot de gebruiker ze aanpast [eigen aanname].
  */
+/**
+ * Soorten ritten in het welkom. Zonder afstand: een gekozen rit is "nog in te vullen" en telt niet mee
+ * tot de gebruiker zelf een bestemming of afstand geeft (walkthrough #3). De dagen zijn een voorstel,
+ * de mix geldt alleen zolang er geen route is [eigen aanname].
+ */
 export const PRESETS = {
-  werk: { name: 'Werk', km: 25, days: WEEKDAYS, mix: { kom: 0.2, expres: 0.2, snel: 0.6 } },
-  kinderen: { name: 'Kinderen brengen/halen', km: 4, days: WEEKDAYS, mix: { kom: 1 } },
-  sport: { name: 'Sport', km: 8, days: [1, 3], mix: { kom: 0.6, expres: 0.4 } },
-  boodschappen: { name: 'Boodschappen', km: 5, days: [5], mix: { kom: 1 } },
-  familie: { name: 'Familie', km: 40, days: [6], mix: { kom: 0.15, expres: 0.15, snel: 0.7 } },
-  school: { name: 'School', km: 10, days: WEEKDAYS, mix: { kom: 0.7, expres: 0.3 } },
-  hobby: { name: 'Hobby', km: 10, days: [2], mix: { kom: 0.6, expres: 0.4 } },
+  werk: { name: 'Werk', days: WEEKDAYS, mix: { kom: 0.2, expres: 0.2, snel: 0.6 } },
+  kinderen: { name: 'Kinderen brengen/halen', days: WEEKDAYS, mix: { kom: 1 } },
+  sport: { name: 'Sport', days: [1, 3], mix: { kom: 0.6, expres: 0.4 } },
+  boodschappen: { name: 'Boodschappen', days: [5], mix: { kom: 1 } },
+  familie: { name: 'Familie', days: [6], mix: { kom: 0.15, expres: 0.15, snel: 0.7 } },
+  school: { name: 'School', days: WEEKDAYS, mix: { kom: 0.7, expres: 0.3 } },
+  hobby: { name: 'Hobby', days: [2], mix: { kom: 0.6, expres: 0.4 } },
 };
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -122,6 +127,9 @@ export const tripDistance = (t) => t.km * (t.roundTrip ? 2 : 1);
 
 /** Rit met vaste dagen (elke week) of af en toe. */
 export const isWeekly = (t) => t.days.length > 0;
+
+/** Ingevuld = er is een afstand (zelf ingegeven of uit een route). Anders "nog in te vullen": telt niet mee. */
+export const isComplete = (t) => t.km > 0;
 
 export function normalizeSituation(s = {}) {
   const charging = ['ja', 'nee', 'onbekend'].includes(s.charging) ? s.charging : DEFAULT_SITUATION.charging;

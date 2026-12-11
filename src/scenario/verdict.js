@@ -55,6 +55,7 @@ const listNl = (items) => (items.length < 2 ? items.join('') : `${items.slice(0,
  *  - vaste ritten samen, met de status van de zwaarste dag (een volle batterij, zoals de baan)
  *  - elke rit die af en toe terugkomt apart
  *  - laden, als je niet (zeker) thuis laadt: zoals in de week
+ *  - ritten die nog in te vullen zijn (zonder afstand): samen, ze tellen niet mee
  * @param {import('./types.js').Plan} plan
  * @returns {{ id: string, title: string, sub: string, status?: string, chip?: { tone: string, text: string } }[]}
  */
@@ -84,6 +85,15 @@ export function tripRows(plan) {
       title: 'Laden',
       sub: days.length ? `${week.planned ? 'Laden' : 'Voorstel: laden'} op ${listNl(days)}` : 'Geen laadbeurt nodig deze week',
       chip,
+    });
+  }
+  const todo = plan.todo ?? [];
+  if (todo.length) {
+    rows.push({
+      id: 'todo',
+      title: todo.length === 1 ? todo[0].name : `Nog in te vullen · ${todo.length}`,
+      sub: todo.length > 1 ? listNl(todo.map((t) => t.name)) : 'Nog in te vullen: geen afstand',
+      chip: { tone: 'todo', text: 'Telt nog niet mee' },
     });
   }
   return rows;

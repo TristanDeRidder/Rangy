@@ -34,8 +34,8 @@ describe('compareGuess', () => {
 
 describe('met een plan', () => {
   const trips = [
-    { ...PRESETS.werk, id: 'w' },
-    { ...PRESETS.familie, id: 'f' },
+    { ...PRESETS.werk, km: 25, id: 'w' },
+    { ...PRESETS.familie, km: 40, id: 'f' },
     { id: 'v', name: 'Vakantie', km: 600, roundTrip: false, days: [] },
   ];
   const plan = buildPlan({ speedKmh: 110, tempC: 0, trips, situation: { charging: 'ja' } });

@@ -25,7 +25,7 @@ const CHARGING_TEXT = { ja: 'Je laadt thuis', nee: 'Je laadt niet thuis', onbeke
 export default function WeekCard({ plan, onChangeCharging, onAddTrips, active = true }) {
   const hasWeekly = plan.days.some((d) => d.trips.length);
   const grow = useGrow(active && hasWeekly);
-  if (!hasWeekly) return <EmptyWeek onAddTrips={onAddTrips} />;
+  if (!hasWeekly) return <EmptyWeek onAddTrips={onAddTrips} todo={plan.todo?.length ?? 0} />;
   return plan.charging === 'ja' ? (
     <DailyWeek plan={plan} onChangeCharging={onChangeCharging} grow={grow} />
   ) : (
@@ -248,12 +248,17 @@ function ChargingWeek({ plan, onChangeCharging, grow }) {
   );
 }
 
-function EmptyWeek({ onAddTrips }) {
+/** Nog geen ingevulde vaste ritten. `todo`: aantal ritten zonder afstand (die tellen niet mee). */
+function EmptyWeek({ onAddTrips, todo }) {
   return (
     <div className="flex flex-col gap-3 h-full px-5 pt-3.5">
       <p className="font-mono text-[10.5px] text-muted tracking-[0.09em]">JOUW WEEK</p>
-      <p className="text-[24px] font-medium leading-tight">Nog geen vaste ritten</p>
-      <p className="text-[14px] text-muted">Geef bij Mijn ritten aan op welke dagen je een rit maakt. Dan toont Rangy hier je week.</p>
+      <p className="text-[24px] font-medium leading-tight">{todo ? 'Nog geen ingevulde ritten' : 'Nog geen vaste ritten'}</p>
+      <p className="text-[14px] text-muted">
+        {todo
+          ? `Vul bij Mijn ritten de afstand en de dagen van je ${todo === 1 ? 'rit' : `${todo} ritten`} in. Dan toont Rangy hier je week.`
+          : 'Geef bij Mijn ritten aan op welke dagen je een rit maakt. Dan toont Rangy hier je week.'}
+      </p>
       <button type="button" className="self-start font-mono text-[11px] font-semibold tracking-[0.07em] underline underline-offset-2 min-h-8" onClick={onAddTrips}>
         NAAR MIJN RITTEN
       </button>

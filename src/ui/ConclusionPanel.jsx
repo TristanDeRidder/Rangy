@@ -9,9 +9,10 @@ const name = 'font-mono text-[12px] font-semibold tracking-[0.08em]';
 const sub = 'font-mono text-[11px] text-muted tracking-[0.06em]';
 const rowLine = 'py-3 border-b border-line last:border-b-0';
 
+/** Label in de kleur van de status; "todo" (nog in te vullen) in grijs. */
 function Chip({ tone, children }) {
   return (
-    <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider whitespace-nowrap" style={{ background: STATUS_COLOR[tone] }}>
+    <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider whitespace-nowrap" style={{ background: STATUS_COLOR[tone] ?? '#e6e6e6' }}>
       {children}
     </span>
   );

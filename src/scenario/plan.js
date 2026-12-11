@@ -6,11 +6,12 @@
  *  - per dag: afstand, batterijverbruik, status; de zwaarste dag (meeste batterijverbruik, niet per se de meeste km)
  *  - per week zonder dagelijks laden: batterijniveau per dag en laadmomenten
  *  - ritten die af en toe terugkomen: status per rit
+ *  - ritten zonder afstand ("nog in te vullen") tellen nergens mee; ze staan apart in `todo` (walkthrough #3)
  */
 import { mixRange, batteryShare, routeShare, shareStatus, weightedMix, RESERVE } from './roads.js';
 import { WIND_ENABLED, normalizeWind } from './wind.js';
 import { WARMUP_ENABLED, warmupShare } from './warmup.js';
-import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly } from './trips.js';
+import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly, isComplete } from './trips.js';
 import { extraKgOf } from './vehicle.js';
 import { scaleMaxKm, toT } from '../scene/shared/projection.js';
 
@@ -205,7 +206,10 @@ export function simulateWeek(trips, inputs, chargeDays = []) {
  * situation.chargeDays: eigen laaddagen zonder thuislader (zie simulateWeek)
  */
 export function buildPlan(input) {
-  const trips = (input.trips ?? []).map(normalizeTrip);
+  const allTrips = (input.trips ?? []).map(normalizeTrip);
+  // alleen ingevulde ritten tellen mee voor het bereik, de baan, de week en de Conclusie
+  const trips = allTrips.filter(isComplete);
+  const todo = allTrips.filter((t) => !isComplete(t)).map((t) => ({ id: t.id, name: t.name }));
   const situation = normalizeSituation(input.situation);
   // wind en opwarmen: alleen als de schakelaar aan staat (WIND_ENABLED / WARMUP_ENABLED, of per oproep)
   const useWind = input.useWind ?? WIND_ENABLED;
@@ -243,7 +247,7 @@ export function buildPlan(input) {
 
   // per rit (vast of af en toe): één keer de rit, voor de lijst in Mijn ritten
   const tripStats = Object.fromEntries(
-    trips.map((t) => {
+    allTrips.map((t) => {
       const share = tripShare(t, inputs);
       return [t.id, { distanceKm: tripDistance(t), share, status: shareStatus(share) }];
     }),
@@ -280,6 +284,7 @@ export function buildPlan(input) {
   return {
     inputs: { ...inputs, situation },
     trips,
+    todo,
     mix,
     rangeKm: range,
     rangeT: {
