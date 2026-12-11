@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { buildPlan } from './plan.js';
 import { PRESETS, normalizeTrip, normalizeSituation } from './trips.js';
-import { loadTrips, saveTrips, loadSituation, saveSituation, loadGuess, saveGuess } from './storage.js';
+import { loadTrips, saveTrips, loadSituation, saveSituation, loadGuess, saveGuess, loadTempChoice, saveTempChoice } from './storage.js';
 import { placeOf } from '../route/municipalities.js';
 import { fetchRoute } from '../route/routeApi.js';
 
@@ -28,7 +28,27 @@ const storage = () => {
 export function useScenario(initial = {}) {
   // omstandigheden
   const [speedKmh, setSpeedKmh] = useState(initial.speedKmh ?? 110);
-  const [tempC, setTempC] = useState(initial.tempC ?? TODAY.tempC);
+  // temperatuur: 'today' = die van vandaag (App zet ze via setTodayTemp), 'chosen' = met de slider gekozen
+  const [savedTemp] = useState(() => loadTempChoice(storage()));
+  const [tempMode, setTempMode] = useState(initial.tempC != null ? 'chosen' : savedTemp.mode);
+  const [tempC, setTempCState] = useState(initial.tempC ?? savedTemp.tempC ?? TODAY.tempC);
+  /** Slider: de gekozen temperatuur geldt, ook na herladen. */
+  const chooseTemp = useCallback((v) => {
+    setTempCState(v);
+    setTempMode('chosen');
+    saveTempChoice(storage(), { mode: 'chosen', tempC: v });
+  }, []);
+  /** Terug naar het weer van vandaag (de waarde volgt via setTodayTemp). */
+  const backToToday = useCallback(() => {
+    setTempMode('today');
+    saveTempChoice(storage(), { mode: 'today' });
+  }, []);
+  /** Temperatuur van vandaag binnen: geldt alleen als de toggle op VANDAAG staat. */
+  const modeRef = useRef(tempMode);
+  modeRef.current = tempMode;
+  const setTodayTemp = useCallback((v) => {
+    if (modeRef.current === 'today') setTempCState(Math.min(30, Math.max(-10, Math.round(v))));
+  }, []);
   const [wind, setWind] = useState(initial.wind ?? null); // { speedMs, fromDeg } uit het weerbericht
 
   // ritten en situatie (v2)
@@ -131,8 +151,9 @@ export function useScenario(initial = {}) {
     [speedKmh, tempC, wind, trips, situation],
   );
 
-  // omstandigheden (zie Controls): snelheid op de snelweg en temperatuur; de wind komt uit het weer (setWind)
-  const controls = useMemo(() => ({ setSpeedKmh, setTempC }), []);
+  // omstandigheden (zie Controls): snelheid op de snelweg en temperatuur (vandaag of gekozen);
+  // de wind komt altijd uit het weer van vandaag (setWind)
+  const controls = useMemo(() => ({ setSpeedKmh, setTempC: chooseTemp, backToToday }), [chooseTemp, backToToday]);
 
   return {
     plan,
@@ -147,6 +168,8 @@ export function useScenario(initial = {}) {
     setHome,
     routeTrip,
     setWind,
+    tempMode,
+    setTodayTemp,
     guessKm,
     setGuessKm,
     controls,

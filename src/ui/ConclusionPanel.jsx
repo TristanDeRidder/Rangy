@@ -30,13 +30,17 @@ function Bar({ from = 0, to, soft, mark, scaleKm, color }) {
   );
 }
 
-/** Jouw inschatting (uit het welkom) naast die van Rangy, op dezelfde schaal. */
-function Compare({ plan, guessKm }) {
+/**
+ * Jouw inschatting (uit het welkom) naast die van Rangy, op dezelfde schaal.
+ * Met een gekozen temperatuur zegt de tekst "met jouw instellingen" in plaats van "vandaag" (walkthrough #7).
+ */
+function Compare({ plan, weather, guessKm }) {
+  const today = weather?.mode !== 'chosen';
   const { rangeKm } = plan;
   const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
   const scaleKm = compareScaleKm(guessKm, rangeKm);
-  const cmp = compareGuess(guessKm, rangeKm);
+  const cmp = compareGuess(guessKm, rangeKm, today);
   return (
     <section className={`${card} px-4`} aria-label="Jouw inschatting tegenover Rangy">
       {cmp && (
@@ -56,7 +60,7 @@ function Compare({ plan, guessKm }) {
           <span className="flex flex-col gap-0.5">
             <span className={name}>RANGY SCHAT</span>
             <span className={sub}>
-              VANDAAG · {plan.inputs.tempC} °C · {Math.round(plan.mix.snel * 100)} % SNELWEG
+              {today ? `VANDAAG · ${plan.inputs.tempC} °C · ${Math.round(plan.mix.snel * 100)} % SNELWEG` : `JOUW INSTELLINGEN · ${plan.inputs.tempC} °C`}
             </span>
           </span>
           <span className={name}>
@@ -127,7 +131,7 @@ function Factors({ plan, onHint }) {
  * Rekent zelf niets: alles komt uit het plan (zie scenario/verdict.js).
  * @param {{ plan: import('../scenario/types.js').Plan, guessKm: number|null, onHint: Function, onExplain: Function }} props
  */
-export default function ConclusionPanel({ plan, guessKm, onHint, onExplain }) {
+export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExplain }) {
   const rows = tripRows(plan);
   return (
     <div className="flex flex-col gap-4.5">
@@ -136,7 +140,7 @@ export default function ConclusionPanel({ plan, guessKm, onHint, onExplain }) {
         <span className="font-doto font-black text-[72px] leading-17 tracking-[-2px]" aria-hidden="true">{round10(plan.rangeKm.mid)}</span>
         <span className="font-mono text-[14px] font-semibold tracking-[0.08em]" aria-hidden="true">KM</span>
       </p>
-      <Compare plan={plan} guessKm={guessKm} />
+      <Compare plan={plan} weather={weather} guessKm={guessKm} />
 
       <h3 className={eyebrow}>WAT DIT BETEKENT VOOR JOUW RITTEN</h3>
       {rows.length ? (
@@ -162,7 +166,8 @@ export default function ConclusionPanel({ plan, guessKm, onHint, onExplain }) {
       <section className="flex flex-col gap-2 p-4 rounded-2xl bg-[#efefef]">
         <h3 className={`${mono} text-[12px] font-semibold`}>HOE RANGY DIT BEREKENT</h3>
         <p className="text-[13px] leading-[1.4] text-[#4a4a4a]">
-          Een inschatting met testdata van een Tesla Model Y Standard RWD (60 kWh) en het weer van vandaag. Rangy staat los van Tesla. Volg onderweg het
+          Een inschatting met testdata van een Tesla Model Y Standard RWD (60 kWh){' '}
+          {weather?.mode === 'chosen' ? 'met jouw temperatuur en de wind van vandaag' : `en het weer van vandaag in ${weather?.place ?? 'Gent'}`}. Rangy staat los van Tesla. Volg onderweg het
           bereik dat je wagen zelf aangeeft.
         </p>
         <button type="button" className="self-start min-h-9 font-mono text-[11px] font-semibold tracking-[0.08em] underline underline-offset-3" onClick={onExplain}>

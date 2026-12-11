@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useScenario } from './scenario/useScenario.js';
 import { useWeather } from './weather/useWeather.js';
+import { placeOf } from './route/municipalities.js';
 import RoadScene from './scene/RoadScene.jsx';
 import Topbar from './ui/Topbar.jsx';
 import Result from './ui/Result.jsx';
@@ -11,7 +12,6 @@ import Panel from './ui/Panel.jsx';
 import TripsPanel, { TripsFooter } from './ui/TripsPanel.jsx';
 import ExplainPanel, { topicById } from './ui/explain/ExplainPanel.jsx';
 import HintDialog from './ui/HintDialog.jsx';
-import WeatherDialog from './ui/WeatherDialog.jsx';
 import WelcomeDialog, { welcomeSeen } from './ui/WelcomeDialog.jsx';
 import ConclusionPanel, { ConclusionFooter } from './ui/ConclusionPanel.jsx';
 import { useSheetDrag } from './ui/useSheetDrag.js';
@@ -21,6 +21,8 @@ import { SwapText } from './ui/motion.jsx';
 import { btnPrimary, card } from './ui/cls.js';
 
 const WIDE = '(min-width: 900px)';
+/** Weer zolang er geen thuisgemeente is. */
+const GENT = placeOf(44021, null);
 // ruimte voor de ingeklapte dock onderaan (balk 62 + tussenruimte 12 + knop 48 + onderrand 20),
 // tot de echte hoogte gemeten is (zie useDockHeight)
 const DOCK_DEFAULT = 'calc(142px + env(safe-area-inset-bottom))';
@@ -61,8 +63,7 @@ function useMediaQuery(query) {
 
 export default function App() {
   // plan = het rekenmodel (resultaat, baan, week, Mijn ritten, Uitleg)
-  const { plan, trips, situation, controls: setters, setWind, guessKm, setGuessKm, ...actions } = useScenario();
-  const { setTempC } = setters;
+  const { plan, trips, situation, controls: setters, setWind, tempMode, setTodayTemp, guessKm, setGuessKm, ...actions } = useScenario();
   const wide = useMediaQuery(WIDE);
   const [view, setView] = useState('overview'); // 'overview' | 'trips' | 'explain' | 'conclusion'
   const [tab, setTab] = useState('baan'); // gsm: 'baan' | 'week'
@@ -83,17 +84,25 @@ export default function App() {
   const [hint, setHint] = useState(null); // onderwerp van de open "?"
   const [sheetOpen, setSheetOpen] = useState(false); // dicht bij de start: eerst de baan (gebruikerstest)
   const sheetDrag = useSheetDrag({ open: sheetOpen, onOpen: () => setSheetOpen(true), onClose: () => setSheetOpen(false) });
-  const weather = useWeather();
-  const [weatherOpen, setWeatherOpen] = useState(false);
+  // weer van de thuisplaats (zelfde middelpunt als de routes), Gent zolang er geen is (walkthrough #16)
+  const weatherPlace = placeOf(situation.home, situation.homePart) ?? GENT;
+  const weather = useWeather(weatherPlace);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const todayC = weather.status === 'ready' ? weather.data.tempC : undefined;
   // eerste beeld (baan uitrollen, balkjes vullen) pas als het welkom dicht is
   const intro = !welcomeOpen;
 
-  // nieuw weer binnen (start of andere plaats): temperatuurslider naar vandaag zetten (bereik −10…30 °C)
+  // nieuw weer binnen, of terug naar VANDAAG: de temperatuur van vandaag geldt (alleen als de toggle op VANDAAG staat)
   useEffect(() => {
-    if (todayC !== undefined) setTempC(Math.min(30, Math.max(-10, todayC)));
-  }, [todayC, weather.place.lat, weather.place.lon, setTempC]);
+    if (todayC !== undefined && tempMode === 'today') setTodayTemp(todayC);
+  }, [todayC, tempMode, setTodayTemp]);
+  /** Voor Omstandigheden en de Conclusie: waar het weer vandaan komt en of de temperatuur die van vandaag is. */
+  const weatherInfo = {
+    ready: weather.status === 'ready',
+    place: weatherPlace.name,
+    todayC,
+    mode: tempMode === 'today' && weather.status === 'ready' ? 'today' : 'chosen',
+  };
 
   // wind van vandaag naar het rekenmodel (zie scenario/wind.js); geen weer = geen wind
   const windMs = weather.status === 'ready' ? weather.data.windMs : null;
@@ -156,13 +165,13 @@ export default function App() {
         style={wide ? undefined : { paddingBottom: dockH ?? DOCK_DEFAULT }}
         ref={mainRef}
       >
-        <Topbar weather={weather} onPlace={() => setWeatherOpen(true)} onInfo={() => (view === 'explain' ? close() : explain())} />
+        <Topbar onInfo={() => (view === 'explain' ? close() : explain())} />
 
         {wide ? (
           <div className="grid grid-cols-[380px_1fr_360px] gap-8 items-center max-w-378 mx-auto pt-6 px-12 pb-10 low:pt-2 low:pb-5 min-h-[calc(100vh-80px)]">
             <div className="flex flex-col gap-7 low:gap-4">
-              <Result plan={plan} onCar={() => explain('referentiewagen')} />
-              <Controls variant="panel" inputs={plan.inputs} weatherReady={weather.status === 'ready'} todayC={todayC} onHint={setHint} {...setters} />
+              <Result plan={plan} weatherReady={weatherInfo.ready} onCar={() => explain('referentiewagen')} />
+              <Controls variant="panel" inputs={plan.inputs} weather={weatherInfo} onHint={setHint} {...setters} />
               {cta}
             </div>
             <div className={`flex justify-center origin-[0%_55%] transition-transform duration-350 ease-soft ${view !== 'overview' ? 'scale-75' : ''}`}>
@@ -175,7 +184,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            <Result plan={plan} onCar={() => explain('referentiewagen')} />
+            <Result plan={plan} weatherReady={weatherInfo.ready} onCar={() => explain('referentiewagen')} />
             <Tabs
               idBase="overzicht"
               tabs={[
@@ -235,8 +244,7 @@ export default function App() {
                 onToggle={() => setSheetOpen((o) => !o)}
                 dragHandlers={sheetDrag.handlers}
                 inputs={plan.inputs}
-                weatherReady={weather.status === 'ready'}
-                todayC={todayC}
+                weather={weatherInfo}
                 onHint={setHint}
                 {...setters}
               />
@@ -246,7 +254,6 @@ export default function App() {
         )}
       </div>
 
-      <WeatherDialog open={weatherOpen} onClose={() => setWeatherOpen(false)} weather={weather} />
       <WelcomeDialog
         open={welcomeOpen}
         onClose={() => setWelcomeOpen(false)}
@@ -280,7 +287,7 @@ export default function App() {
         wide={wide}
         footer={<ConclusionFooter onDone={close} onTrips={() => openTrips()} />}
       >
-        <ConclusionPanel plan={plan} guessKm={guessKm} onHint={setHint} onExplain={() => explain('hoe-werkt')} />
+        <ConclusionPanel plan={plan} weather={weatherInfo} guessKm={guessKm} onHint={setHint} onExplain={() => explain('hoe-werkt')} />
       </Panel>
       <Panel
         title={explainTopic ? explainTopic.title : 'Uitleg'}

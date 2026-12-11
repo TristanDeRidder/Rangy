@@ -40,7 +40,7 @@ src/
     municipalities.js    zoeken op naam (ook deelgemeenten en St-/Sint-), exacte naam, plaats opzoeken
     segments.js          route → stukken (soort weg, km, rijrichting, limiet)
     routeApi.js          oproep naar /api/route (GraphHopper), met cache
-  weather/               weer van vandaag via /api/weather (API Ninjas), stad of ruwe locatie
+  weather/               weer van vandaag via /api/weather (API Ninjas), voor je thuisplaats (Gent zonder thuisgemeente)
   scene/
     RoadScene.jsx        de baan
     shared/
@@ -60,7 +60,6 @@ src/
     DayChips.jsx         weekdagen kiezen
     Switch.jsx, Slider.jsx, Stepper.jsx
     Panel.jsx            volledig scherm (gsm) of zijpaneel (laptop)
-    WeatherDialog.jsx    stad of locatie voor het weer
     HintDialog.jsx       "?" naast een omstandigheid: korte uitleg (+ video) en link naar de Uitleg
     explain/
       uitleg.json        alle teksten van de Uitleg: onderwerpen, korte tekst voor de "?", pagina's als blokken, bronnen

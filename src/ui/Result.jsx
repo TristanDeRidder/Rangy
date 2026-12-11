@@ -1,14 +1,16 @@
 import { RollingNumber, SwapText } from './motion.jsx';
+import { compass, windKmh } from './Controls.jsx';
 
 const round10 = (km) => Math.round(km / 10) * 10;
 
 /**
  * Het resultaat: het grote getal (bereik met je eigen mix van wegen) en de marge.
- * Rechts: de mix en de temperatuur waarmee gerekend is.
+ * Rechts: de mix en de wind van vandaag waarmee gerekend is (richting en snelheid, bv. "ZW 18 KM/U").
+ * De temperatuur staat in Omstandigheden.
  * Verandert er iets (slider, weer), dan rolt het getal als een teller en schuiven de regels mee (motion.jsx).
- * @param {{ plan: import('../scenario/types.js').Plan, onCar: () => void }} props
+ * @param {{ plan: import('../scenario/types.js').Plan, weatherReady: boolean, onCar: () => void }} props
  */
-export default function Result({ plan, onCar }) {
+export default function Result({ plan, weatherReady, onCar }) {
   const { rangeKm, mix, inputs } = plan;
   const hasWeekly = plan.days.some((d) => d.trips.length);
   return (
@@ -38,9 +40,17 @@ export default function Result({ plan, onCar }) {
         <li>{hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</li>
         <li>{Math.round(mix.snel * 100)} % SNELWEG</li>
         <li>
-          <SwapText>{`${inputs.tempC} °C`}</SwapText>
+          <SwapText>{windLine(inputs.wind, weatherReady)}</SwapText>
+          {weatherReady && inputs.wind && <span className="sr-only">: wind uit het {compass(inputs.wind.fromDeg)}</span>}
         </li>
       </ul>
     </section>
   );
+}
+
+/** Wind voor de lijst rechts: "ZW 18 KM/U", "WINDSTIL", of "GEEN WIND" zonder weergegevens. */
+function windLine(wind, weatherReady) {
+  if (!weatherReady) return 'GEEN WIND';
+  if (!wind) return 'WINDSTIL';
+  return `${compass(wind.fromDeg)} ${windKmh(wind)} KM/U`;
 }

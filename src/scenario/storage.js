@@ -59,3 +59,18 @@ export function loadGuess(storage) {
 }
 
 export const saveGuess = (storage, km) => write(storage, GUESS_KEY, { km: Number.isFinite(km) ? km : null });
+
+/**
+ * Temperatuur in Omstandigheden: die van vandaag (weer van de thuisplaats) of een gekozen waarde.
+ * Bewaard zodat een gekozen temperatuur na herladen blijft (walkthrough #15).
+ */
+export const TEMP_KEY = 'rangy.v2.temp';
+
+/** @returns {{ mode: 'today'|'chosen', tempC: number|null }} */
+export function loadTempChoice(storage) {
+  const v = read(storage, TEMP_KEY);
+  if (v?.mode === 'chosen' && Number.isFinite(v.tempC)) return { mode: 'chosen', tempC: Math.min(30, Math.max(-10, Math.round(v.tempC))) };
+  return { mode: 'today', tempC: null };
+}
+
+export const saveTempChoice = (storage, choice) => write(storage, TEMP_KEY, choice);

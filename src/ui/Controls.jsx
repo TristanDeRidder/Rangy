@@ -1,6 +1,6 @@
 import Slider from './Slider.jsx';
 import { HintButton } from './HintDialog.jsx';
-import { IconChevronUp, IconWind } from './icons.jsx';
+import { IconChevronUp } from './icons.jsx';
 import { card, eyebrow, mono } from './cls.js';
 import { SPEED_TOLERANCE_KMH } from '../scenario/roads.js';
 
@@ -9,8 +9,6 @@ const TEMP_MARKS = [
   { value: 20, label: 'Zomer' },
 ];
 
-const fieldLabel = 'font-mono text-[12px] tracking-[0.08em]';
-const fieldValue = 'font-mono text-[13px] font-semibold tracking-[0.08em]';
 const note = 'font-mono text-[10.5px] text-muted tracking-[0.06em]';
 
 const COMPASS = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
@@ -18,29 +16,49 @@ const COMPASS = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
 export const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 export const windKmh = (wind) => Math.round(wind.speedMs * 3.6);
 
-/** Wind als tekst: "18 KM/U · ZW", "WINDSTIL", of null als het weer (nog) niet geladen is. */
-function windText(wind, weatherReady) {
-  if (!weatherReady) return null;
-  if (!wind) return 'WINDSTIL';
-  return `${windKmh(wind)} KM/U · ${compass(wind.fromDeg)}`;
-}
-
-/** Korte samenvatting voor de ingeklapte balk (gsm), bv. "8 °C · 110 KM/H · WIND 18 KM/U". */
-export function summaryOf(inputs, weatherReady) {
-  const parts = [`${inputs.tempC} °C`, `${inputs.speedKmh} KM/H`];
-  if (weatherReady) parts.push(inputs.wind ? `WIND ${windKmh(inputs.wind)} KM/U` : 'WINDSTIL');
-  return parts.join(' · ');
+/** Korte samenvatting voor de ingeklapte balk (gsm), bv. "8 °C · 110 KM/H". De wind staat bij het resultaat. */
+export function summaryOf(inputs) {
+  return `${inputs.tempC} °C · ${inputs.speedKmh} KM/H`;
 }
 
 /**
- * De velden: snelheid op de snelweg, temperatuur, en de wind van vandaag (niet aanpasbaar).
- * @param {{ inputs: { speedKmh: number, tempC: number, wind: object|null }, weatherReady: boolean,
- *   setSpeedKmh: Function, setTempC: Function, todayC?: number, onHint?: Function }} props
+ * Kleine toggle naast TEMPERATUUR: VANDAAG (weer van de thuisplaats) of GEKOZEN (met de slider).
+ * Schuiven zet hem vanzelf op GEKOZEN; VANDAAG zet de temperatuur terug (walkthrough #7, #15).
+ * Segmenten 24 px hoog: het minimum van WCAG 2.5.8.
  */
-function Fields({ inputs, weatherReady, setSpeedKmh, setTempC, todayC, onHint }) {
+function TempToggle({ weather, onToday, onChosen }) {
+  const seg = (on) =>
+    `h-6 px-2.5 rounded-full font-mono text-[10.5px] tracking-[0.08em] ${on ? 'bg-ink text-white font-semibold' : 'text-ink disabled:text-muted'}`;
+  const today = weather.mode === 'today';
+  return (
+    <span role="radiogroup" aria-label="Welke temperatuur" className="inline-flex p-0.5 ml-1 rounded-full border border-ink bg-surface">
+      <button
+        type="button"
+        role="radio"
+        aria-checked={today}
+        className={seg(today)}
+        disabled={!weather.ready}
+        title={weather.ready ? `Weer van vandaag in ${weather.place}` : 'Geen weergegevens'}
+        onClick={onToday}
+      >
+        VANDAAG
+      </button>
+      <button type="button" role="radio" aria-checked={!today} className={seg(!today)} onClick={onChosen}>
+        GEKOZEN
+      </button>
+    </span>
+  );
+}
+
+/**
+ * De velden: snelheid op de snelweg en temperatuur (vandaag of gekozen). De wind van vandaag telt altijd mee
+ * en staat bij het resultaat (zie Result).
+ * @param {{ inputs: { speedKmh: number, tempC: number }, weather: { ready: boolean, place: string, mode: 'today'|'chosen' },
+ *   setSpeedKmh: Function, setTempC: Function, backToToday: Function, onHint?: Function }} props
+ */
+function Fields({ inputs, weather, setSpeedKmh, setTempC, backToToday, onHint }) {
   const hint = (topic) => onHint && <HintButton topic={topic} onHint={onHint} />;
-  const { speedKmh, tempC, wind } = inputs;
-  const windValue = windText(wind, weatherReady);
+  const { speedKmh, tempC } = inputs;
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
@@ -59,32 +77,25 @@ function Fields({ inputs, weatherReady, setSpeedKmh, setTempC, todayC, onHint })
         <p className={note}>ANDERE WEGEN:  SNELHEIDSLIMIET, ± {SPEED_TOLERANCE_KMH} KM/U</p>
       </div>
 
-      <Slider
-        id="temperatuur"
-        label="TEMPERATUUR"
-        hint={hint('temperatuur')}
-        valueLabel={`${tempC} °C${tempC === todayC ? ' · VANDAAG' : ''}`}
-        min={-10}
-        max={30}
-        step={1}
-        value={tempC}
-        onChange={setTempC}
-        marks={TEMP_MARKS}
-      />
-
-      <div className="flex flex-col gap-1.5">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-1.5">
-            <p className={fieldLabel}>WIND · VANDAAG</p>
-            {hint('wind')}
-          </div>
-          <span className={`${fieldValue} flex items-center gap-1.5`}>
-            {wind && weatherReady && <IconWind toDeg={(wind.fromDeg + 180) % 360} />}
-            {windValue ?? '—'}
-            {wind && weatherReady && <span className="sr-only">, wind uit het {compass(wind.fromDeg)}</span>}
-          </span>
-        </div>
-        <p className={note}>{weatherReady ? 'AUTOMATISCH · PER STUK ROUTE' : 'GEEN WEERGEGEVENS: RANGY REKENT ZONDER WIND'}</p>
+      <div className="flex flex-col gap-1">
+        <Slider
+          id="temperatuur"
+          label="TEMPERATUUR"
+          hint={
+            <>
+              {hint('temperatuur')}
+              <TempToggle weather={weather} onToday={backToToday} onChosen={() => setTempC(tempC)} />
+            </>
+          }
+          valueLabel={`${tempC} °C`}
+          min={-10}
+          max={30}
+          step={1}
+          value={tempC}
+          onChange={setTempC}
+          marks={TEMP_MARKS}
+        />
+        {!weather.ready && <p className={note}>GEEN WEER VAN VANDAAG: RANGY REKENT MET DEZE TEMPERATUUR EN ZONDER WIND</p>}
       </div>
     </div>
   );
@@ -97,11 +108,11 @@ function Fields({ inputs, weatherReady, setSpeedKmh, setTempC, todayC, onHint })
  *    Animatie 4: de balk groeit uit tot het paneel (350 ms): de rand van de balk vervaagt, het paneel komt op
  *    zijn plaats, de velden schuiven binnen, "SLUITEN" verschijnt en het pijltje draait.
  *  - variant "panel" (laptop): altijd open.
- * @param {{ variant: 'sheet'|'panel', open?: boolean, onToggle?: Function, inputs: object, weatherReady: boolean }} props
+ * @param {{ variant: 'sheet'|'panel', open?: boolean, onToggle?: Function, inputs: object, weather: object }} props
  */
-export default function Controls({ variant, open, onToggle, dragHandlers, inputs, weatherReady, ...rest }) {
-  const summary = summaryOf(inputs, weatherReady);
-  const fields = <Fields inputs={inputs} weatherReady={weatherReady} {...rest} />;
+export default function Controls({ variant, open, onToggle, dragHandlers, inputs, weather, ...rest }) {
+  const summary = summaryOf(inputs);
+  const fields = <Fields inputs={inputs} weather={weather} {...rest} />;
 
   if (variant === 'panel') {
     return (

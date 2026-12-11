@@ -21,10 +21,11 @@ export const GUESS_DEFAULT = 250;
  * Binnen de marge = tussen zeker en mogelijk, afgerond zoals het overzicht ze toont. Het verschil telt vanaf het midden.
  * @param {number|null} guessKm
  * @param {{ safe: number, high: number, mid: number }} rangeKm
+ * @param {boolean} [today]  true = met het weer van vandaag, false = met een gekozen temperatuur (walkthrough #7)
  * @returns {{ kind: 'binnen'|'hoger'|'lager', diffKm: number, text: string } | null}
  *          kind 'hoger' = Rangy schat hoger dan de bezoeker
  */
-export function compareGuess(guessKm, rangeKm) {
+export function compareGuess(guessKm, rangeKm, today = true) {
   if (guessKm == null || !Number.isFinite(guessKm)) return null;
   const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
@@ -33,7 +34,7 @@ export function compareGuess(guessKm, rangeKm) {
   }
   const diffKm = Math.max(10, round10(Math.abs(rangeKm.mid - guessKm)));
   const kind = guessKm < low ? 'hoger' : 'lager';
-  return { kind, diffKm, text: `Rangy schat de actieradius vandaag ongeveer ${diffKm} km ${kind} in dan jij.` };
+  return { kind, diffKm, text: `Rangy schat de actieradius ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
 }
 
 /** Bovengrens van de schaal in de vergelijking: minstens 500 km, en altijd ruimte voor beide balken. */

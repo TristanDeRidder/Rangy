@@ -19,7 +19,7 @@
       "title": "Hoe werkt Rangy?",
       "sub": "Zeker en mogelijk bereik, de baan en je week",
       "blocks": [
-        { "type": "lead", "text": "Rangy berekent hoe ver de referentiewagen komt met jouw ritten, de omstandigheden van vandaag, en zet je ritten langs de baan." },
+        { "type": "lead", "text": "Rangy berekent hoe ver de referentiewagen komt met jouw ritten, het weer van vandaag of de temperatuur die je kiest, en zet je ritten langs de baan." },
         { "type": "h", "text": "EEN BEREIK, GEEN GETAL" },
         { "type": "p", "text": "Met de huidige keuzes kom je zeker {range.safe} km ver en mogelijk {range.high} km; het grote getal ligt in het midden. De studies en metingen verschillen, onder meer in hoe zuinig de verwarming werkt. Rangy rekent daarom met twee varianten en toont wat ertussen ligt." },
         { "type": "p", "text": "Het bereik geldt voor jouw mix van wegen: de soorten weg van je vaste ritten, gewogen naar hoeveel kilometer je er per week op rijdt. Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg." },
@@ -342,7 +342,7 @@
         { "type": "h", "text": "GEEN BAND MET TESLA" },
         { "type": "p", "text": "Rangy is een onafhankelijk studentenproject. Het is niet verbonden met Tesla, Inc. en wordt niet door Tesla gesponsord of goedgekeurd. Tesla en Model Y zijn merken van Tesla, Inc.; Rangy gebruikt die namen alleen om de referentiewagen aan te duiden. Alle cijfers komen uit een eigen rekenmodel op basis van publieke bronnen, niet uit gegevens van Tesla." },
         { "type": "h", "text": "PRIVACY" },
-        { "type": "p", "text": "Je ritten en je situatie blijven op dit toestel. Rangy vraagt geen account. Voor een route stuurt Rangy alleen het midden van twee gemeenten naar GraphHopper, nooit een adres. Voor het weer stuurt Rangy een ruwe locatie (op ± 1 km) of de stad die je kiest naar API Ninjas." },
+        { "type": "p", "text": "Je ritten en je situatie blijven op dit toestel. Rangy vraagt geen account. Voor een route stuurt Rangy alleen het midden van twee gemeenten naar GraphHopper, nooit een adres. Voor het weer stuurt Rangy het midden van je thuisgemeente of -deelgemeente (afgerond op ± 1 km), of van Gent zolang je er geen koos, naar API Ninjas." },
         { "type": "h", "text": "BRONNEN" },
         { "type": "sources" },
         { "type": "note", "text": "Waarden die niet uit een bron komen, zijn eigen berekeningen of aannames en staan zo vermeld bij het onderwerp." }
