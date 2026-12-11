@@ -136,10 +136,7 @@ export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExpl
   return (
     <div className="flex flex-col gap-4.5">
       <h3 className={eyebrow}>{guessKm != null ? 'JOUW INSCHATTING TEGENOVER RANGY' : 'DE INSCHATTING VAN RANGY'}</h3>
-      <p className="flex items-baseline gap-2" aria-label={`Rangy schat ${round10(plan.rangeKm.mid)} kilometer`}>
-        <span className="font-doto font-black text-[72px] leading-17 tracking-[-2px]" aria-hidden="true">{round10(plan.rangeKm.mid)}</span>
-        <span className="font-mono text-[14px] font-semibold tracking-[0.08em]" aria-hidden="true">KM</span>
-      </p>
+      {/* geen groot getal meer bovenaan: dat las als jouw eigen inschatting (walkthrough #8) */}
       <Compare plan={plan} weather={weather} guessKm={guessKm} />
 
       <h3 className={eyebrow}>WAT DIT BETEKENT VOOR JOUW RITTEN</h3>

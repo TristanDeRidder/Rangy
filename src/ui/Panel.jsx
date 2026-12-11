@@ -5,7 +5,7 @@ import { roundBtn } from './cls.js';
 /**
  * Paneel voor "Mijn ritten" en "Uitleg".
  *  - gsm: volledig scherm dat van rechts binnenschuift, met terugknop links
- *  - laptop: zijpaneel rechts over de baan, met sluitknop rechts
+ *  - laptop: zwevend paneel rechts (marge, afgeronde hoeken, schaduw), met sluitknop rechts; de baan blijft even groot
  * `onBack` (optioneel): een niveau terug binnen het paneel, bv. van een onderwerp naar het overzicht.
  * `kicker` (optioneel): kleine regel boven de titel, bv. "UITLEG".
  * `page`: verandert die, dan springt de inhoud naar boven en krijgt de titel de focus.
@@ -51,10 +51,10 @@ export default function Panel({ title, kicker, open, onClose, onBack, page, wide
   return (
     <aside
       ref={ref}
-      className={`fixed inset-0 z-10 flex flex-col bg-linear-to-b from-bg-top to-bg-bottom wide:left-auto wide:w-110 wide:bg-none wide:bg-surface wide:border-l wide:border-line wide:shadow-[-8px_0_32px_rgb(0_0_0/0.1)] ${
+      className={`fixed inset-0 z-10 flex flex-col bg-linear-to-b from-bg-top to-bg-bottom wide:left-auto wide:inset-y-4 wide:right-4 wide:w-110 wide:rounded-3xl wide:bg-none wide:bg-surface wide:border wide:border-line wide:shadow-[0_12px_40px_rgb(0_0_0/0.14)] wide:overflow-hidden ${
         open
           ? 'visible translate-x-0 [transition:translate_350ms_var(--ease-soft)]'
-          : 'invisible translate-x-full [transition:translate_350ms_var(--ease-soft),visibility_0s_linear_350ms]'
+          : 'invisible translate-x-full wide:translate-x-[calc(100%+16px)] [transition:translate_350ms_var(--ease-soft),visibility_0s_linear_350ms]'
       }`}
       aria-label={title} aria-hidden={!open}>
       <header className={`flex items-center gap-3 ${wide ? 'justify-between pt-7 pr-6 pl-8' : 'pt-5 pr-5 pl-4'}`}>

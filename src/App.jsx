@@ -21,6 +21,8 @@ import { SwapText } from './ui/motion.jsx';
 import { btnPrimary, card } from './ui/cls.js';
 
 const WIDE = '(min-width: 900px)';
+/** Laptop met plaats voor drie kolommen (resultaat, baan, week); smaller: baan en week in tabs. */
+const FULL = '(min-width: 1280px)';
 /** Weer zolang er geen thuisgemeente is. */
 const GENT = placeOf(44021, null);
 // ruimte voor de ingeklapte dock onderaan (balk 62 + tussenruimte 12 + knop 48 + onderrand 20),
@@ -65,6 +67,7 @@ export default function App() {
   // plan = het rekenmodel (resultaat, baan, week, Mijn ritten, Uitleg)
   const { plan, trips, situation, controls: setters, setWind, tempMode, setTodayTemp, guessKm, setGuessKm, ...actions } = useScenario();
   const wide = useMediaQuery(WIDE);
+  const full = useMediaQuery(FULL);
   const [view, setView] = useState('overview'); // 'overview' | 'trips' | 'explain' | 'conclusion'
   const [tab, setTab] = useState('baan'); // gsm: 'baan' | 'week'
   const [tripsFocus, setTripsFocus] = useState(null); // wat open staat bij het openen van Mijn ritten: 'situatie' of een rit-id
@@ -157,9 +160,17 @@ export default function App() {
   const cta = hasResult ? (
     <div className="flex gap-2.5">
       {tripsBtn}
-      <button type="button" className={`${btnPrimary} flex-1 min-w-0 justify-between px-4`} onClick={() => setView('conclusion')} aria-expanded={view === 'conclusion'}>
+      {/* kleinste gsm (< 380 px): pijl weg, zodat "MIJN RITTEN · 4" niet afgekapt wordt (walkthrough #26) */}
+      <button
+        type="button"
+        className={`${btnPrimary} shrink-0 justify-center gap-3 px-4 max-[379.98px]:w-auto max-[379.98px]:px-4 min-[380px]:flex-1 min-[380px]:min-w-0 min-[380px]:justify-between`}
+        onClick={() => setView('conclusion')}
+        aria-expanded={view === 'conclusion'}
+      >
         <span>CONCLUSIE</span>
-        <IconArrow />
+        <span className="max-[379.98px]:hidden">
+          <IconArrow />
+        </span>
       </button>
     </div>
   ) : (
@@ -177,19 +188,70 @@ export default function App() {
         <Topbar onInfo={() => (view === 'explain' ? close() : explain())} />
 
         {wide ? (
-          <div className="grid grid-cols-[380px_1fr_360px] gap-8 items-center max-w-378 mx-auto pt-6 px-12 pb-10 low:pt-2 low:pb-5 min-h-[calc(100vh-80px)]">
-            <div className="flex flex-col gap-7 low:gap-4">
+          // laptop: zin in gewone taal boven de baan (walkthrough #9). Vanaf 1280 px drie kolommen; smaller:
+          // baan en week in tabs naast het resultaat. Een open paneel zweeft rechts; de baan houdt haar grootte
+          // (geen scale meer, walkthrough #24). Smaller dan 1280 px schuift de baan naar links en wijkt de linkerkolom.
+          <div
+            className={`grid gap-8 items-center max-w-378 mx-auto pt-6 px-12 pb-10 low:pt-2 low:pb-5 min-h-[calc(100vh-80px)] ${
+              full ? 'grid-cols-[380px_1fr_360px]' : 'grid-cols-[360px_1fr]'
+            }`}
+          >
+            <div
+              className={`flex flex-col gap-7 low:gap-4 transition-[opacity,translate] duration-350 ease-soft ${
+                !full && view !== 'overview' ? 'opacity-0 -translate-x-8 pointer-events-none' : ''
+              }`}
+              inert={!full && view !== 'overview' ? 'true' : undefined}
+            >
               <Result plan={plan} weatherReady={weatherInfo.ready} onCar={() => explain('referentiewagen')} />
               <Controls variant="panel" inputs={plan.inputs} weather={weatherInfo} onHint={setHint} {...setters} />
               {cta}
             </div>
-            <div className={`flex justify-center origin-[0%_55%] transition-transform duration-350 ease-soft ${view !== 'overview' ? 'scale-75' : ''}`}>
-              <RoadScene plan={plan} play={intro} />
+            <div
+              className={`flex flex-col items-center gap-4 min-w-0 transition-[translate] duration-350 ease-soft ${
+                view === 'overview' ? '' : full ? '-translate-x-16' : '-translate-x-[408px]'
+              }`}
+            >
+              {!full && (
+                <Tabs
+                  idBase="laptop"
+                  tabs={[
+                    { id: 'baan', label: 'BAAN' },
+                    { id: 'week', label: 'WEEK' },
+                  ]}
+                  value={tab}
+                  onChange={setTab}
+                />
+              )}
+              {(full || tab === 'baan') && (
+                <div
+                  className="w-full flex flex-col items-center"
+                  {...(full ? {} : { role: 'tabpanel', id: 'laptop-panel-baan', 'aria-labelledby': 'laptop-tab-baan' })}
+                >
+                  <p className="max-w-100 mx-auto px-2 text-center text-balance text-[15px] leading-[1.4]">
+                    <SwapText mode="fade">{conclusion(plan)}</SwapText>
+                  </p>
+                  {/* ruimte bovenaan: de labels van verre ritten steken boven de baan uit */}
+                  <div className="w-full flex justify-center pt-10">
+                    <RoadScene plan={plan} play={intro} />
+                  </div>
+                </div>
+              )}
+              {!full && tab === 'week' && (
+                <section
+                  className={`${card} py-2 w-full max-w-100`}
+                  role="tabpanel"
+                  id="laptop-panel-week"
+                  aria-labelledby="laptop-tab-week"
+                >
+                  <WeekCard plan={plan} active={intro} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
+                </section>
+              )}
             </div>
-            {/* laptop: de week staat altijd naast de baan, geen tabs */}
-            <section className={`${card} py-2`} aria-label="Jouw week">
-              <WeekCard plan={plan} active={intro} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
-            </section>
+            {full && (
+              <section className={`${card} py-2`} aria-label="Jouw week">
+                <WeekCard plan={plan} active={intro} onChangeCharging={() => openTrips('situatie')} onAddTrips={() => openTrips()} />
+              </section>
+            )}
           </div>
         ) : (
           <>
