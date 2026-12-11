@@ -36,8 +36,8 @@ src/
     useScenario.js       state van de app: ritten, situatie, snelheid, temperatuur, wind → plan
     types.js             vorm van het plan (JSDoc)
   route/
-    municipalities.json  565 gemeenten met middelpunt (BOSA BeST Address, CC BY 4.0)
-    municipalities.js    zoeken op naam, opzoeken op NIS-code
+    municipalities.json  565 gemeenten en hun deelgemeenten met middelpunt (BOSA BeST Address, CC BY 4.0; Statbel)
+    municipalities.js    zoeken op naam (ook deelgemeenten en St-/Sint-), exacte naam, plaats opzoeken
     segments.js          route → stukken (soort weg, km, rijrichting, limiet)
     routeApi.js          oproep naar /api/route (GraphHopper), met cache
   weather/               weer van vandaag via /api/weather (API Ninjas), stad of ruwe locatie
@@ -56,7 +56,7 @@ src/
     Controls.jsx         omstandigheden: snelheid op de snelweg, temperatuur, wind (uit het weer)
     TripsPanel.jsx       Mijn ritten: Jouw situatie, ritten met bestemming, dagen, lading
     WelcomeDialog.jsx    welkom bij het eerste bezoek: thuisgemeente, laden, vaste ritten
-    PlaceSearch.jsx      gemeente zoeken (combobox)
+    PlaceSearch.jsx      gemeente of deelgemeente zoeken (combobox), met melding bij geen keuze of niets gevonden
     DayChips.jsx         weekdagen kiezen
     Switch.jsx, Slider.jsx, Stepper.jsx
     Panel.jsx            volledig scherm (gsm) of zijpaneel (laptop)
@@ -100,7 +100,7 @@ Elke "?" bij een omstandigheid toont eerst een korte uitleg, met "Meer uitleg" n
   of uit het plan (bereik en drukste dag van de gebruiker).
 - **Video bij een "?"**: zet `video` van het onderwerp in `ui/explain/topics.jsx` op een pad in `public/`, bv. `'/videos/temperatuur.mp4'`. Kort, zonder geluid, in een lus. Bij "minder beweging" speelt ze niet vanzelf af.
 - **Waarom deze wagen?**: vul `WHY_THIS_CAR` in `ui/explain/topics.jsx` in; zolang die leeg is, staat het blok niet op de pagina.
-- **Bronnen**: de lijst `SOURCES` in `ui/explain/topics.jsx`, met de verplichte vermelding van OpenStreetMap (ODbL) en BeST Address (CC BY 4.0).
+- **Bronnen**: de lijst `sources` in `ui/explain/uitleg.json`, met de verplichte vermelding van OpenStreetMap (ODbL), BeST Address (CC BY 4.0) en Statbel (bron en datum).
 
 ## Rekenmodel v2: regels en aannames
 
@@ -124,7 +124,8 @@ Wind en opwarmen zijn uit te zetten met `WIND_ENABLED` / `WARMUP_ENABLED`, of pe
 | Rugwind, slechtste geval | 35 % van het natuurkundige effect | gekalibreerd op ABRP: 10 m/s rugwind = −6 % |
 | Rugwind, beste geval | volledig natuurkundig effect (−16,5 % bij 10 m/s) | eigen berekening |
 | Wind zonder route | gemiddelde over alle windrichtingen | eigen aanname |
-| Route | van middelpunt tot middelpunt van de gemeenten (gemiddelde van de adrescoördinaten) | eigen aanname |
+| Route | van middelpunt tot middelpunt van de gekozen plaatsen, gemeente of deelgemeente (gemiddelde van de adrescoördinaten) | eigen aanname |
+| Middelpunt deelgemeente | adressen met die postnaam (BeST); deelt de plaats haar postnaam (bv. "Gentbrugge/Ledeberg"), dan de adressen in de Statbel-deelgemeente of -sectoren met die naam; 7 plaatsen zonder treffer: midden van de gemeente | eigen keuze, beide methodes mediaan 20 m uit elkaar |
 | Soort weg uit de route | motorway of limiet ≥ 100 = snelweg; limiet 70–90 = expresweg met die limiet; zonder limiet trunk = 90, primary/secondary = 70; rest = bebouwde kom | eigen aanname, nagekeken op 3 routes |
 | Stukken route | gesplitst bij meer dan 30° draaien of na 5 km (voor de wind) | rekenkeuze |
 | Snelweg met route | de ingestelde snelheid, begrensd op de limiet ± 3 km/u van het stuk (op- en afritten, R4, ring van Antwerpen) | ontwerpkeuze |

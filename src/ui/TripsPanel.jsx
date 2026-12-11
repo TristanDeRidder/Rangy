@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { STATUS_COLOR, STATUS_LABEL } from '../scene/shared/theme.js';
 import { DAYS, isComplete } from '../scenario/trips.js';
 import { KG_PER_PASSENGER, KG_PER_BAG, MAX_PASSENGERS, MAX_BAGS, extraKgOf } from '../scenario/vehicle.js';
-import { municipalityByNis } from '../route/municipalities.js';
+import { placeOf } from '../route/municipalities.js';
 import PlaceSearch from './PlaceSearch.jsx';
 import DayChips from './DayChips.jsx';
 import Stepper from './Stepper.jsx';
@@ -231,15 +231,15 @@ function AddTrip({ onAdd }) {
 
 /** "Jouw situatie": thuisgemeente, laden (en laaddagen of voorverwarmen). */
 function Situation({ open, onToggle, situation, suggested, actions }) {
-  const home = municipalityByNis(situation.home);
+  const home = placeOf(situation.home, situation.homePart);
   const charging = CHARGING.find((c) => c.id === situation.charging);
   const summary = [home?.name ?? 'Nog geen gemeente', charging.text, situation.preheat ? 'voorverwarmen' : null].filter(Boolean).join(' · ');
   const [homeStatus, setHomeStatus] = useState(null);
   const ref = useHeightTransition(open);
 
-  const chooseHome = async (nis) => {
+  const chooseHome = async ({ nis, part }) => {
     setHomeStatus('Routes worden opnieuw berekend…');
-    const results = await actions.setHome(nis);
+    const results = await actions.setHome(nis, part);
     const failed = results.filter((r) => !r.ok);
     setHomeStatus(failed.length ? `${failed.length} route(s) lukten niet: ${failed[0].error}` : null);
   };
@@ -256,9 +256,9 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
       {open && (
         <div id="jouw-situatie" className="flex flex-col gap-3.5 px-3.5 pb-4 animate-fade-in">
           <div className="flex flex-col gap-1">
-            <PlaceSearch label="VERTREK VANAF" value={situation.home} onSelect={chooseHome} placeholder="Je gemeente" />
+            <PlaceSearch label="VERTREK VANAF" value={situation.home} part={situation.homePart} onSelect={chooseHome} placeholder="Je gemeente" />
             <p className="text-[12.5px] text-muted leading-[1.35]" role="status">
-              {homeStatus ?? 'Alleen de gemeente. Rangy rekent ritten van hier naar hun bestemming.'}
+              {homeStatus ?? 'Gemeente of deelgemeente. Rangy rekent ritten van hier naar hun bestemming.'}
             </p>
           </div>
 
@@ -314,7 +314,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
  */
 function TripItem({ trip, stat, open, flip, onToggle, hasHome, actions }) {
   const ref = useHeightTransition(open);
-  const dest = municipalityByNis(trip.dest);
+  const dest = placeOf(trip.dest, trip.destPart);
   const weekly = trip.days.length > 0;
   const todo = !isComplete(trip);
   const showStatus = todo || !weekly || stat.status !== 'haalbaar';
@@ -453,12 +453,17 @@ export function DistanceField({ trip, hasHome, actions }) {
   const [manual, setManual] = useState(!trip.dest && (trip.km > 0 || !hasHome));
   const [routeMsg, setRouteMsg] = useState(null);
   const update = (patch) => actions.updateTrip(trip.id, patch);
-  const dest = municipalityByNis(trip.dest);
+  const dest = placeOf(trip.dest, trip.destPart);
 
-  const chooseDest = async (nis) => {
+  const chooseDest = async (place) => {
     setRouteMsg('Route berekenen…');
-    const r = await actions.routeTrip(trip.id, nis);
+    const r = await actions.routeTrip(trip.id, place);
     setRouteMsg(r.ok ? null : r.error);
+  };
+  // niet gevonden (bv. in het buitenland): meteen naar zelf ingeven
+  const toManual = () => {
+    setManual(true);
+    requestAnimationFrame(() => document.getElementById(`km-${trip.id}`)?.focus());
   };
 
   return manual ? (
@@ -483,7 +488,15 @@ export function DistanceField({ trip, hasHome, actions }) {
     </div>
   ) : (
     <div className="flex flex-col gap-1.5">
-      <PlaceSearch label="BESTEMMING" value={trip.dest} onSelect={chooseDest} disabled={!hasHome} placeholder={hasHome ? 'Gemeente' : 'Kies eerst je thuisgemeente'} />
+      <PlaceSearch
+        label="BESTEMMING"
+        value={trip.dest}
+        part={trip.destPart}
+        onSelect={chooseDest}
+        notFound={{ text: 'Ligt je bestemming in het buitenland, geef de afstand dan zelf in.', action: 'AFSTAND ZELF INGEVEN', onAction: toManual }}
+        disabled={!hasHome}
+        placeholder={hasHome ? 'Gemeente' : 'Kies eerst je thuisgemeente'}
+      />
       <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] tracking-[0.04em]" role="status">
         <span className={`font-medium ${routeMsg && routeMsg !== 'Route berekenen…' ? 'text-[#bf3333]' : ''}`}>
           {routeMsg ?? (dest && trip.segments ? `${Math.round(trip.km)} KM ENKEL · VIA DE ROUTE` : hasHome ? 'NOG GEEN BESTEMMING' : 'THUISGEMEENTE: BIJ JOUW SITUATIE')}

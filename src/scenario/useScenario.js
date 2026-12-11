@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { buildPlan } from './plan.js';
 import { PRESETS, normalizeTrip, normalizeSituation } from './trips.js';
 import { loadTrips, saveTrips, loadSituation, saveSituation, loadGuess, saveGuess } from './storage.js';
-import { municipalityByNis } from '../route/municipalities.js';
+import { placeOf } from '../route/municipalities.js';
 import { fetchRoute } from '../route/routeApi.js';
 
 /** Starttemperatuur van de slider, tot het echte weer binnen is (zie weather/useWeather.js). */
@@ -82,19 +82,22 @@ export function useScenario(initial = {}) {
   latest.current = { trips, situation };
 
   /**
-   * Route van de thuisgemeente naar een bestemming (NIS-code van de gemeente) voor één rit.
+   * Route van thuis naar een bestemming voor één rit: een gemeente (NIS-code) en eventueel een deelgemeente.
    * Afstand en mix komen dan uit de route. Lukt het niet, dan blijft de rit zoals hij was.
+   * @param {string} id
+   * @param {{ nis: number, part?: string|null }} to
    * @returns {Promise<{ ok: true } | { ok: false, error: string }>}
    */
   const routeTrip = useCallback(
-    async (id, destNis, signal) => {
+    async (id, to, signal) => {
       try {
-        const home = municipalityByNis(latest.current.situation.home);
-        const dest = municipalityByNis(destNis);
+        const { home: homeNis, homePart } = latest.current.situation;
+        const home = placeOf(homeNis, homePart);
+        const dest = placeOf(to?.nis, to?.part);
         if (!home) throw new Error('Kies eerst je thuisgemeente bij Jouw situatie.');
         if (!dest) throw new Error('Onbekende gemeente.');
         const { segments } = await fetchRoute(home, dest, signal);
-        updateTrip(id, { dest: dest.nis, segments });
+        updateTrip(id, { dest: dest.nis, destPart: dest.part, segments });
         return { ok: true };
       } catch (err) {
         if (err.name === 'AbortError') throw err;
@@ -105,15 +108,19 @@ export function useScenario(initial = {}) {
   );
 
   /**
-   * Thuisgemeente kiezen. Ritten met een bestemming krijgen een nieuwe route vanaf de nieuwe gemeente.
+   * Thuisgemeente (of deelgemeente) kiezen. Ritten met een bestemming krijgen een nieuwe route vanaf de nieuwe plaats.
+   * @param {number} nis
+   * @param {string|null} [part]  deelgemeente, bv. "Gentbrugge"
    * @returns {Promise<{ id: string, ok: boolean, error?: string }[]>}  uitkomst per herberekende rit
    */
   const setHome = useCallback(
-    async (nis) => {
-      setSituation({ home: municipalityByNis(nis)?.nis ?? null });
-      latest.current.situation = { ...latest.current.situation, home: municipalityByNis(nis)?.nis ?? null };
+    async (nis, part = null) => {
+      const place = placeOf(nis, part);
+      const patch = { home: place?.nis ?? null, homePart: place?.part ?? null };
+      setSituation(patch);
+      latest.current.situation = { ...latest.current.situation, ...patch };
       const withDest = latest.current.trips.filter((t) => t.dest != null);
-      const results = await Promise.all(withDest.map((t) => routeTrip(t.id, t.dest)));
+      const results = await Promise.all(withDest.map((t) => routeTrip(t.id, { nis: t.dest, part: t.destPart })));
       return results.map((r, i) => ({ id: withDest[i].id, ...r }));
     },
     [setSituation, routeTrip],

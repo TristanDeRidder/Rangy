@@ -65,6 +65,8 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
   const [tripOf, setTripOf] = useState({}); // chip → { id, own }: own = hier aangemaakt (dus weg bij uitvinken)
   const [fillKey, setFillKey] = useState(null); // welke gekozen rit je hier invult
   const [guess, setGuess] = useState(guessKm ?? GUESS_DEFAULT);
+  // stap 3: tekst in het gemeenteveld zonder keuze → Volgende wacht (ref: de blur komt net vóór de klik)
+  const homePending = useRef(false);
 
   useEffect(() => {
     const d = ref.current;
@@ -219,8 +221,18 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
               Waar vertrek je meestal?
             </h2>
             <div className="flex flex-col gap-1.5 [&_label]:sr-only">
-              <PlaceSearch label="Thuisgemeente" value={situation.home} onSelect={(nis) => actions.setHome(nis)} placeholder="Je gemeente" />
-              <p className={note}>Alleen de gemeente. Rangy rekent je ritten van hier naar hun bestemming.</p>
+              <PlaceSearch
+                id="welkom-thuis"
+                label="Thuisgemeente"
+                value={situation.home}
+                part={situation.homePart}
+                onSelect={({ nis, part }) => actions.setHome(nis, part)}
+                onPendingChange={(p) => {
+                  homePending.current = p;
+                }}
+                placeholder="Je gemeente"
+              />
+              <p className={note}>Gemeente of deelgemeente. Rangy rekent je ritten van hier naar hun bestemming.</p>
             </div>
             <p id="laden-vraag" className="text-[17px] leading-[1.4] font-medium">
               Kan je thuis of op het werk laden?
@@ -251,7 +263,14 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
               <button type="button" className={btnBack} onClick={() => setStep(1)}>
                 TERUG
               </button>
-              <button type="button" className={`${btnPrimary} justify-center flex-1`} onClick={() => setStep(3)}>
+              <button
+                type="button"
+                className={`${btnPrimary} justify-center flex-1`}
+                onClick={() => {
+                  if (homePending.current) return document.getElementById('welkom-thuis')?.focus();
+                  setStep(3);
+                }}
+              >
                 VOLGENDE
               </button>
             </div>

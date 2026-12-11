@@ -7,6 +7,7 @@
  *  - days       weekdagen waarop je de rit maakt, 0 = maandag … 6 = zondag. Leeg = af en toe.
  *  - mix        aandeel bebouwde kom / expresweg / snelweg (uit de route, of een standaardmix)
  *  - dest       bestemming (NIS-code van de gemeente) of null als de afstand zelf ingegeven is
+ *  - destPart   deelgemeente van de bestemming (naam, bv. "Gentbrugge") of null voor de hele gemeente
  *  - segments   route in stukken (heenrit): soort weg, km en rijrichting; null zonder route.
  *               Met een route komen km en mix uit de stukken.
  *  - load       lading voor deze rit, bovenop de bestuurder
@@ -24,7 +25,7 @@ export const DEFAULT_MIX = { kom: 0.4, expres: 0.2, snel: 0.4 };
  *  - chargeDays  dagen waarop je laadt als je geen thuislader hebt (0 = maandag … 6 = zondag).
  *                Leeg = Rangy stelt zelf laaddagen voor.
  */
-export const DEFAULT_SITUATION = { home: null, charging: 'onbekend', chargeDays: [], preheat: false };
+export const DEFAULT_SITUATION = { home: null, homePart: null, charging: 'onbekend', chargeDays: [], preheat: false };
 
 /** @typedef {'ja' | 'nee' | 'onbekend'} Charging */
 
@@ -58,6 +59,9 @@ const toNis = (v) => {
   const n = Number(v);
   return v != null && v !== '' && Number.isInteger(n) && n > 0 ? n : null;
 };
+
+/** Naam van een deelgemeente, alleen samen met een gemeente. */
+const toPart = (nis, part) => (nis != null && typeof part === 'string' && part.trim() ? part.trim() : null);
 
 const cleanBearing = (deg) => (deg == null || !Number.isFinite(Number(deg)) ? null : ((Number(deg) % 360) + 360) % 360);
 const kmOn = (segments, road) => segments.filter((g) => g.road === road).reduce((s, g) => s + g.km, 0);
@@ -94,6 +98,7 @@ export function normalizeTrip(t) {
     days,
     mix: normalizeMix(fromRoute ? fromRoute.mix : (t.mix ?? DEFAULT_MIX)),
     dest: toNis(t.dest), // NIS-code van de bestemming
+    destPart: toPart(toNis(t.dest), t.destPart), // deelgemeente of null
     segments,
     load: { passengers: Math.max(0, t.load?.passengers ?? 0), bags: Math.max(0, t.load?.bags ?? 0) },
   };
@@ -136,6 +141,7 @@ export function normalizeSituation(s = {}) {
   const home = charging === 'ja';
   return {
     home: toNis(s.home), // NIS-code van de gemeente
+    homePart: toPart(toNis(s.home), s.homePart), // deelgemeente of null
     charging,
     // met een thuislader laad je elke dag: laaddagen kiezen heeft dan geen zin
     chargeDays: home ? [] : cleanDays(s.chargeDays),
