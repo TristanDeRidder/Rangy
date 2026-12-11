@@ -12,9 +12,9 @@ const HOR = 30; // horizon
 const BOT = 340; // onderrand van de baan
 const CX = W / 2;
 const HW_BOTTOM = 110; // halve breedte van de baan vooraan
-const HW_TOP = 5; // halve breedte aan de horizon
+const HW_TOP = 14; // halve breedte aan de horizon: breder dan vroeger (5), alsof je meer van bovenaf kijkt
 const POLE = 34; // basislengte van een paal
-const TAG_H = 52; // hoogte van een label in tekeningeenheden (bij de ontwerpbreedte)
+const TAG_H = 58; // hoogte van een label in tekeningeenheden (bij de ontwerpbreedte), nagemeten in de browser
 
 const yOf = (t) => HOR + (BOT - HOR) * perspectiveY(t);
 const hwOf = (y) => HW_TOP + ((HW_BOTTOM - HW_TOP) * (y - HOR)) / (BOT - HOR);
@@ -44,7 +44,7 @@ export default function RoadSceneSVG({ plan, play = true }) {
   for (let t = 0; t <= rangeT.safe; t += 0.05) cross.push(yOf(t));
   const along = [-1, -2 / 3, -1 / 3, 0, 1 / 3, 2 / 3, 1];
 
-  // Een label links mag niet over de bereiklabels (links van de baan) vallen.
+  // Een label rechts mag niet over de bereiklabels (rechts van de baan) vallen.
   // k: hoe groot de labels zijn tegenover de tekening (1 = zoals in Figma). Groter op gsm (baan kleiner, labels niet)
   // en op een kleine baan (minimum lettergrootte).
   const tagH = TAG_H * k;
@@ -52,22 +52,40 @@ export default function RoadSceneSVG({ plan, play = true }) {
   const labelZone = [yHighLabel - 10 * k, ySafe + 16 * k]; // met wat lucht onder het onderste label
   const safeText = `${r10(rangeKm.safe)} KM`;
   const highText = `${r10(rangeKm.high)} KM`;
-  // hulplijn vanaf het einde van het label tot de rand van de baan (labels: ± 0,6 em per teken, links 8 px)
-  const lineFrom = (text) => 8 + text.length * 7.3 * textScale + 4;
+  // hulplijn van de rand van de baan tot het begin van het label (labels: ± 0,6 em per teken, rechts 8 px)
+  const lineTo = (text) => W - (8 + text.length * 7.3 * textScale + 4);
+  // Plaats per label: eerst de eigen kant, dan de andere kant, dan onder de bereiklabels (kortere paal).
+  // Een label rechts mag niet over de bereiklabels vallen, en geen label over een ander label aan dezelfde kant.
+  // Het label hangt boven zijn paal: het beslaat [top - tagH, top].
+  const placed = [];
+  const free = (side, top) =>
+    !(side === 'right' && top - tagH < labelZone[1] && top > labelZone[0]) &&
+    placed.every((p) => p.side !== side || top <= p.top - tagH || top - tagH >= p.top);
   const marks = markers.map((marker, i) => {
     const layout = tagLayout(i);
+    const other = layout.side === 'left' ? 'right' : 'left';
     const y = yOf(marker.t);
     const s = Math.max(5, (12 * hwOf(y)) / HW_BOTTOM);
-    let top = Math.max(14, y - POLE * layout.pole - s / 2);
-    let side = layout.side;
-    if (side === 'left' && top - tagH < labelZone[1] && top > labelZone[0]) {
-      // eerst proberen: label onder de bereiklabels (kortere paal), anders naar rechts
-      const below = labelZone[1] + tagH;
-      if (below <= y - s) top = below;
-      else side = 'right';
-    }
-    const x = xAt(side === 'left' ? -0.45 : 0.45, y);
-    return { marker, side, x, y, s, top };
+    const top = Math.max(14, y - POLE * layout.pole - s / 2);
+    const below = labelZone[1] + tagH;
+    const options = [
+      { side: layout.side, top },
+      { side: other, top },
+      ...(below <= y - s ? [{ side: layout.side, top: below }, { side: other, top: below }] : []),
+    ];
+    // niets vrij (kleine baan, bv. iPhone SE): de dichtstbijzijnde vrije hoogte, net boven of onder een ander label
+    const nearest = () => {
+      const tops = [layout.side, other].flatMap((side) =>
+        placed.filter((p) => p.side === side).flatMap((p) => [p.top - tagH, p.top + tagH]).map((t) => ({ side, top: t })),
+      );
+      return tops
+        .filter((o) => o.top >= tagH * 0.75 && o.top <= y - s && free(o.side, o.top))
+        .sort((a, b) => Math.abs(a.top - top) - Math.abs(b.top - top))[0];
+    };
+    const pick = options.find((o) => free(o.side, o.top)) ?? nearest() ?? options[0];
+    placed.push(pick);
+    const x = xAt(pick.side === 'left' ? -0.45 : 0.45, y);
+    return { marker, side: pick.side, x, y, s, top: pick.top };
   });
 
   const label = `Baan met zeker bereik tot ${r10(rangeKm.safe)} km, met 10 % reserve, en mogelijk bereik tot ${r10(
@@ -115,9 +133,9 @@ export default function RoadSceneSVG({ plan, play = true }) {
             [safeText, ySafe, ySafe],
             [highText, yHighLabel, yHigh],
           ].map(([text, yLabel, yEdge]) => {
-            const x1 = lineFrom(text);
-            const x2 = xAt(-1, yEdge) - 2;
-            return x2 - x1 > 6 && <line key={text} x1={x1} y1={yLabel} x2={x2} y2={yEdge} />;
+            const x1 = xAt(1, yEdge) + 2;
+            const x2 = lineTo(text);
+            return x2 - x1 > 6 && <line key={text} x1={x1} y1={yEdge} x2={x2} y2={yLabel} />;
           })}
         </g>
 

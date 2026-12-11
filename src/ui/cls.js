@@ -4,7 +4,8 @@ export const eyebrow = 'font-mono text-[12px] font-normal text-muted tracking-[0
 export const card = 'bg-surface border border-line rounded-2xl';
 export const roundBtn = 'size-11 rounded-full border border-line bg-surface grid place-items-center shrink-0';
 export const btnPrimary = 'w-full h-12 rounded-3xl bg-ink text-white flex items-center font-mono text-[12px] font-semibold tracking-[0.12em]';
-export const rangeLabel = 'absolute left-2 -translate-y-1/2 font-mono font-medium tracking-normal';
+// labels van de grenzen rechts naast de baan (walkthrough #11)
+export const rangeLabel = 'absolute right-2 -translate-y-1/2 text-right font-mono font-medium tracking-normal';
 // gsm: zo breed als past in de hoogte van de size-container rond de baan (App.jsx), laptop: naar de schermhoogte
 // gsm: de baan bewust 10 % kleiner dan de beschikbare ruimte, voor lucht rond de conclusie (na de gebruikerstest).
 // --scene-scale: hoeveel kleiner de baan is; de labels compenseren dat en blijven even groot als zonder verkleining.
