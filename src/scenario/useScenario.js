@@ -21,7 +21,7 @@ const storage = () => {
 
 /**
  * Houdt de keuzes van de gebruiker bij en geeft terug wat de schermen nodig hebben.
- *  - plan: het rekenmodel v2 (buildPlan): eigen mix, dagen, drukste dag, week, ritten die af en toe terugkomen
+ *  - plan: het rekenmodel v2 (buildPlan): eigen mix, dagen, zwaarste dag, week, ritten die af en toe terugkomen
  *  - guessKm: de eigen inschatting uit het welkom, voor de Conclusie-pagina
  * Ritten en "Jouw situatie" blijven op het toestel (localStorage), zonder account of server.
  */

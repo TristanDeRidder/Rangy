@@ -3,7 +3,7 @@
  * Pure functies: zelfde invoer = zelfde uitvoer.
  *
  *  - bereik met je eigen mix van wegen (het grote getal)
- *  - per dag: afstand, batterijverbruik, status; de drukste dag
+ *  - per dag: afstand, batterijverbruik, status; de zwaarste dag (meeste batterijverbruik, niet per se de meeste km)
  *  - per week zonder dagelijks laden: batterijniveau per dag en laadmomenten
  *  - ritten die af en toe terugkomen: status per rit
  */
@@ -263,7 +263,7 @@ export function buildPlan(input) {
       ? [
           {
             id: 'drukste-dag',
-            name: `Drukste dag · ${busiest.label}`,
+            name: `Zwaarste dag · ${busiest.label}`,
             distanceKm: busiest.km,
             status: busiest.status,
             share: busiest.share,

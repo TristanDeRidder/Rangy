@@ -77,7 +77,7 @@ export default function TripsPanel({ plan, trips, situation, actions, focus, onH
       {text}
     </li>
   );
-  const safeText = `ZEKER BEREIK · ${round10(plan.rangeKm.safe)} KM (10 % RESERVE)`;
+  const safeText = `ZEKER BEREIK · ${round10(plan.rangeKm.safe)} KM`;
   const highText = `MOGELIJK BEREIK · ${round10(plan.rangeKm.high)} KM`;
 
   return (
@@ -95,7 +95,7 @@ export default function TripsPanel({ plan, trips, situation, actions, focus, onH
       <p className={`${eyebrow} flex flex-wrap items-center gap-x-1.5`}>
         <span>GRENZEN: {hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</span>
         {onHint && <HintButton topic="mix" onHint={onHint} light />}
-        <span>· {plan.inputs.tempC} °C · 10 % RESERVE</span>
+        <span>· {plan.inputs.tempC} °C</span>
       </p>
 
       <ol className="relative flex flex-col gap-3.5 before:absolute before:left-[8.5px] before:top-3 before:bottom-5.5 before:border-l before:border-dashed before:border-ink">

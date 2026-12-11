@@ -3,7 +3,8 @@ import { buildPlan } from './plan.js';
 import { compareGuess, compareScaleKm, factorImpacts, tripRows } from './verdict.js';
 import { PRESETS } from './trips.js';
 
-const range = { low: 331, high: 389, mid: 360 };
+// zeker 300, mogelijk 390, midden 345
+const range = { safe: 301, high: 389, mid: 345 };
 
 describe('compareGuess', () => {
   it('geeft niets zonder inschatting', () => {
@@ -11,18 +12,18 @@ describe('compareGuess', () => {
   });
 
   it('binnen de afgeronde marge van het overzicht', () => {
-    expect(compareGuess(330, range).kind).toBe('binnen');
+    expect(compareGuess(300, range).kind).toBe('binnen');
     expect(compareGuess(390, range).kind).toBe('binnen');
   });
 
   it('Rangy hoger: verschil met het midden, afgerond op 10 km', () => {
     const c = compareGuess(250, range);
-    expect(c).toMatchObject({ kind: 'hoger', diffKm: 110 });
-    expect(c.text).toContain('110 km hoger');
+    expect(c).toMatchObject({ kind: 'hoger', diffKm: 100 });
+    expect(c.text).toContain('100 km hoger');
   });
 
   it('Rangy lager', () => {
-    expect(compareGuess(450, range)).toMatchObject({ kind: 'lager', diffKm: 90 });
+    expect(compareGuess(450, range)).toMatchObject({ kind: 'lager', diffKm: 110 });
   });
 
   it('schaal: minstens 500 km, groter als een balk anders niet past', () => {

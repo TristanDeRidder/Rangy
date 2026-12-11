@@ -32,7 +32,7 @@ function Bar({ from = 0, to, soft, mark, scaleKm, color }) {
 /** Jouw inschatting (uit het welkom) naast die van Rangy, op dezelfde schaal. */
 function Compare({ plan, guessKm }) {
   const { rangeKm } = plan;
-  const low = round10(rangeKm.low);
+  const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
   const scaleKm = compareScaleKm(guessKm, rangeKm);
   const cmp = compareGuess(guessKm, rangeKm);
@@ -62,7 +62,7 @@ function Compare({ plan, guessKm }) {
             {low}–{high} KM
           </span>
         </div>
-        <Bar to={rangeKm.low} soft={rangeKm.high} mark={rangeKm.mid} scaleKm={scaleKm} color="var(--color-reach)" />
+        <Bar to={rangeKm.safe} soft={rangeKm.high} mark={rangeKm.mid} scaleKm={scaleKm} color="var(--color-reach)" />
       </div>
       <div className={`flex justify-between ${sub} pt-2 pb-3 border-b border-line`} aria-hidden="true">
         <span>0</span>

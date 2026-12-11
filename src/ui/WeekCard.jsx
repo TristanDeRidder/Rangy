@@ -156,7 +156,7 @@ function DailyWeek({ plan, onChangeCharging, grow }) {
     <Shell
       header={HEADER.ja}
       title={`${Math.round(plan.weekKm)} km per week`}
-      sub={`Drukste dag: ${listNl(busiestNames)}, ${Math.round(busiest.km)} km`}
+      sub={`Zwaarste dag: ${listNl(busiestNames)}, ${Math.round(busiest.km)} km`}
       legend="— LIJN = MAXIMAAL 90 % VERBRUIKEN (10 % RESERVE)"
       status={<Chip color={ok ? STATUS_COLOR.haalbaar : STATUS_COLOR.marge}>{ok ? 'ELKE DAG HAALBAAR' : 'NIET ELKE DAG ZEKER'}</Chip>}
       charging={CHARGING_TEXT.ja}
@@ -176,7 +176,7 @@ function DailyWeek({ plan, onChangeCharging, grow }) {
             line={0.9}
             strong={strong}
             outlined={strong}
-            srText={`${DAY_NAMES[d.day]}: ${Math.round(d.km)} km, ${pct(d.share.worst)} van de batterij${strong ? ', drukste dag' : ''}.`}
+            srText={`${DAY_NAMES[d.day]}: ${Math.round(d.km)} km, ${pct(d.share.worst)} van de batterij${strong ? ', zwaarste dag' : ''}.`}
           />
         );
       })}

@@ -20,8 +20,8 @@ export default function Result({ plan, onCar }) {
           </span>
           <span className="font-mono text-[14px] font-semibold tracking-[0.08em]">KM</span>
         </div>
-        <p className="font-mono text-[13px] text-muted tracking-[0.08em] mt-1.5 short:mt-0.5">
-          <SwapText>{`TUSSEN ${round10(rangeKm.low)} EN ${round10(rangeKm.high)} KM`}</SwapText>
+        <p className="font-mono text-[12px] text-muted tracking-[0.06em] whitespace-nowrap mt-1.5 short:mt-0.5 wide:text-[13px]">
+          <SwapText>{`ZEKER ${round10(rangeKm.safe)} · MOGELIJK ${round10(rangeKm.high)} KM`}</SwapText>
         </p>
         {/* Het getal geldt voor één wagen: altijd zichtbaar, klik voor Uitleg › Referentiewagen */}
         <button
@@ -34,7 +34,7 @@ export default function Result({ plan, onCar }) {
           <span className="sr-only">: over de referentiewagen</span>
         </button>
       </div>
-      <ul className="font-mono text-[12px] leading-5 tracking-widest pb-7.5 short:pb-7 text-left" aria-label="Waarmee gerekend is">
+      <ul className="font-mono text-[12px] leading-5 tracking-widest whitespace-nowrap pb-7.5 short:pb-7 text-left" aria-label="Waarmee gerekend is">
         <li>{hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</li>
         <li>{Math.round(mix.snel * 100)} % SNELWEG</li>
         <li>

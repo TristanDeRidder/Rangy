@@ -8,7 +8,7 @@
   "bars": {
     "legend": [
       { "color": "reach", "label": "ZEKER" },
-      { "color": "margin", "label": "MARGE" }
+      { "color": "margin", "label": "MOGELIJK" }
     ],
     "scale": "1 BLOKJE = 10 KM"
   },
@@ -21,20 +21,20 @@
       "blocks": [
         { "type": "lead", "text": "Rangy berekent hoe ver de referentiewagen komt met jouw ritten, de omstandigheden van vandaag, en zet je ritten langs de baan." },
         { "type": "h", "text": "EEN BEREIK, GEEN GETAL" },
-        { "type": "p", "text": "Met de huidige keuzes kom je tussen {range.low} en {range.high} km ver; het grote getal ligt in het midden. De studies en metingen verschillen, onder meer in hoe zuinig de verwarming werkt. Rangy rekent daarom met twee varianten en toont wat ertussen ligt." },
+        { "type": "p", "text": "Met de huidige keuzes kom je zeker {range.safe} km ver en mogelijk {range.high} km; het grote getal ligt in het midden. De studies en metingen verschillen, onder meer in hoe zuinig de verwarming werkt. Rangy rekent daarom met twee varianten en toont wat ertussen ligt." },
         { "type": "p", "text": "Het bereik geldt voor jouw mix van wegen: de soorten weg van je vaste ritten, gewogen naar hoeveel kilometer je er per week op rijdt. Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg." },
         { "type": "h", "text": "DE BAAN" },
         {
           "type": "items",
           "items": [
-            { "color": "reach", "label": "ZEKER BEREIK · {range.safe} KM", "text": "Zo ver kom je volgens beide varianten, met nog {res} % in de batterij bij aankomst." },
-            { "label": "RESERVE {res} %", "text": "Het gearceerde stuk. Die laatste {res} % houdt Rangy achter de hand, bijvoorbeeld voor een omweg of een file." },
+            { "color": "reach", "label": "ZEKER BEREIK · {range.safe} KM", "text": "Zo ver kom je volgens beide varianten, met nog {res} % in de batterij bij aankomst. Die laatste {res} % houdt Rangy achter de hand, bijvoorbeeld voor een omweg of een file." },
             { "color": "margin", "label": "MOGELIJK BEREIK · {range.high} KM", "text": "Zo ver kom je volgens de zuinigste variant, tot de batterij leeg is." }
           ]
         },
         { "type": "h", "text": "DE MARKERINGEN" },
-        { "type": "p", "text": "Op de baan staan je drukste dag (alle vaste ritten van die dag samen) en de ritten die af en toe terugkomen. Elke rit rekent met zijn eigen wegen en lading." },
-        { "type": "p", "if": "busy", "text": "Je drukste dag telt nu {busy.km} km en vraagt tot {busy.pct} % van een volle batterij." },
+        { "type": "p", "text": "Op de baan staan je zwaarste dag en de ritten die af en toe terugkomen. Elke rit rekent met zijn eigen wegen en lading." },
+        { "type": "p", "text": "De zwaarste dag is de dag die het meeste van je batterij vraagt: alle vaste ritten van die dag samen, met hun eigen wegen, lading en koude starts. Dat is niet altijd de dag met de meeste kilometers: veel korte ritten in de kou of in de stad kunnen meer vragen dan één langere rit op de snelweg." },
+        { "type": "p", "if": "busy", "text": "Je zwaarste dag telt nu {busy.km} km en vraagt tot {busy.pct} % van een volle batterij." },
         {
           "type": "items",
           "items": [

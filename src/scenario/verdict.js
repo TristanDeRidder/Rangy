@@ -18,15 +18,15 @@ export const GUESS_DEFAULT = 250;
 
 /**
  * Eigen inschatting tegenover Rangy. Neutraal verwoord: hoger, lager of binnen de marge.
- * Binnen de marge = tussen de afgeronde onder- en bovengrens die het overzicht toont.
+ * Binnen de marge = tussen zeker en mogelijk, afgerond zoals het overzicht ze toont. Het verschil telt vanaf het midden.
  * @param {number|null} guessKm
- * @param {{ low: number, high: number, mid: number }} rangeKm
+ * @param {{ safe: number, high: number, mid: number }} rangeKm
  * @returns {{ kind: 'binnen'|'hoger'|'lager', diffKm: number, text: string } | null}
  *          kind 'hoger' = Rangy schat hoger dan de bezoeker
  */
 export function compareGuess(guessKm, rangeKm) {
   if (guessKm == null || !Number.isFinite(guessKm)) return null;
-  const low = round10(rangeKm.low);
+  const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
   if (guessKm >= low && guessKm <= high) {
     return { kind: 'binnen', diffKm: 0, text: 'Jouw inschatting ligt binnen de marge van Rangy.' };
@@ -52,7 +52,7 @@ const listNl = (items) => (items.length < 2 ? items.join('') : `${items.slice(0,
 
 /**
  * Rijen voor "Wat dit betekent voor jouw ritten".
- *  - vaste ritten samen, met de status van de drukste dag (een volle batterij, zoals de baan)
+ *  - vaste ritten samen, met de status van de zwaarste dag (een volle batterij, zoals de baan)
  *  - elke rit die af en toe terugkomt apart
  *  - laden, als je niet (zeker) thuis laadt: zoals in de week
  * @param {import('./types.js').Plan} plan
@@ -65,7 +65,7 @@ export function tripRows(plan) {
     rows.push({
       id: 'vast',
       title: weekly.length === 1 ? weekly[0].name : `Vaste ritten · ${weekly.length}`,
-      sub: `${weekly.length > 1 ? `${listNl(weekly.map((t) => t.name))} · ` : ''}drukste dag ${DAYS[plan.busiest.day]}, ${Math.round(plan.busiest.km)} km`,
+      sub: `${weekly.length > 1 ? `${listNl(weekly.map((t) => t.name))} · ` : ''}zwaarste dag ${DAYS[plan.busiest.day]}, ${Math.round(plan.busiest.km)} km`,
       status: plan.busiest.status,
     });
   }

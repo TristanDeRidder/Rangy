@@ -3,11 +3,11 @@
  * Na de gebruikerstest: gebruikers wisten niet wat ze met de baan moesten doen na het invullen van hun ritten.
  *
  * Regels (eigen keuze):
- *  - eerst de drukste dag: "haal je zeker", "hangt ervan af" of "moet je onderweg laden"
+ *  - eerst de zwaarste dag: "haal je zeker", "hangt ervan af" of "moet je onderweg laden"
  *  - daarna alleen de ritten die af en toe terugkomen en niet zeker lukken; bij meer dan één: "2 ritten"
  *  - lukt alles: "Al je ritten haal je zeker."
  *  - geen ritten met een afstand: een oproep om ritten toe te voegen
- * De drukste dag rekent met een volle batterij, net als de baan.
+ * De zwaarste dag rekent met een volle batterij, net als de baan.
  *
  * @param {{ busiest: { km: number, status: string } | null, occasional: { name: string, distanceKm: number, status: string }[] }} plan
  * @returns {string}
@@ -26,9 +26,9 @@ export function conclusion(plan) {
   if (busiest) {
     sentences.push(
       {
-        haalbaar: 'Je drukste dag haal je zeker.',
-        marge: 'Je drukste dag hangt ervan af.',
-        laadstop: 'Op je drukste dag moet je onderweg laden.',
+        haalbaar: 'Je zwaarste dag haal je zeker.',
+        marge: 'Je zwaarste dag hangt ervan af.',
+        laadstop: 'Op je zwaarste dag moet je onderweg laden.',
       }[busiest.status],
     );
   }
