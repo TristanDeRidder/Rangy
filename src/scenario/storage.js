@@ -74,3 +74,15 @@ export function loadTempChoice(storage) {
 }
 
 export const saveTempChoice = (storage, choice) => write(storage, TEMP_KEY, choice);
+
+/** Snelheid op de snelweg (km/u), ook na herladen, net als een gekozen temperatuur (testronde 13 december, #5). */
+export const SPEED_KEY = 'rangy.v2.speed';
+export const SPEED_DEFAULT = 110;
+
+/** @returns {number} bewaarde snelheid, of 110 km/u */
+export function loadSpeed(storage) {
+  const v = read(storage, SPEED_KEY);
+  return Number.isFinite(v?.kmh) ? Math.min(130, Math.max(70, Math.round(v.kmh))) : SPEED_DEFAULT;
+}
+
+export const saveSpeed = (storage, kmh) => write(storage, SPEED_KEY, { kmh });

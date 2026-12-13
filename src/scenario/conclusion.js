@@ -9,6 +9,8 @@
  *  - geen ritten met een afstand: een oproep om ritten toe te voegen (of aan te vullen)
  *  - ritten zonder afstand ("nog in te vullen", plan.todo) tellen niet mee en staan er kort achter
  * De zwaarste dag rekent met een volle batterij, net als de baan.
+ *  - zonder laadpunt thuis (plan.week): het aantal laadbeurten erbij, anders lijkt "haal je zeker" te zeggen dat je nooit
+ *    hoeft te laden (testronde 13 december, #3)
  *
  * @param {{ busiest: { km: number, status: string } | null, occasional: { name: string, distanceKm: number, status: string }[], todo?: object[] }} plan
  * @returns {string}
@@ -23,7 +25,20 @@ export function conclusion(plan) {
   }
   // ritten zonder afstand tellen niet mee: kort vermelden
   const rest = todo ? ` Nog ${todo} ${todo === 1 ? 'rit' : 'ritten'} in te vullen.` : '';
-  return main(plan, busiest, occ, todo) + rest;
+  return withCharges(main(plan, busiest, occ, todo), plan.week) + rest;
+}
+
+/**
+ * Zonder laadpunt thuis: "…, met ± 5× laden per week." achter de eerste zin als die zegt dat je iets haalt,
+ * anders als aparte zin.
+ */
+function withCharges(text, week) {
+  const n = week ? week.charges + week.extra : 0;
+  if (!n) return text;
+  const end = text.indexOf('.');
+  const first = text.slice(0, end);
+  if (/haal je (zeker|misschien)$/.test(first)) return `${first}, met ± ${n}× laden per week${text.slice(end)}`;
+  return `${text} Reken op ± ${n}× laden per week.`;
 }
 
 function main(plan, busiest, occ, todo) {

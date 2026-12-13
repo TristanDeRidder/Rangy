@@ -104,9 +104,11 @@ export default function App() {
   /** Voor Omstandigheden en de Conclusie: waar het weer vandaan komt en of de temperatuur die van vandaag is. */
   const weatherInfo = {
     ready: weather.status === 'ready',
+    // tijdens het laden staat VANDAAG al aan en toont Omstandigheden "WEER LADEN…" (testronde #7)
+    loading: weather.status === 'loading',
     place: weatherPlace.name,
     todayC,
-    mode: tempMode === 'today' && weather.status === 'ready' ? 'today' : 'chosen',
+    mode: tempMode === 'today' && weather.status !== 'error' ? 'today' : 'chosen',
   };
 
   // wind van vandaag naar het rekenmodel (zie scenario/wind.js); geen weer = geen wind
@@ -380,7 +382,8 @@ export default function App() {
         kicker={explainTopic ? 'Uitleg' : undefined}
         open={view === 'explain'}
         onClose={close}
-        onBack={explainTopic ? () => setTopic(null) : undefined}
+        // vanuit het welkom ("Hoe rekent Rangy?") brengt Terug je meteen terug naar het welkom (testronde #16)
+        onBack={explainTopic ? () => (resumeWelcome ? close() : setTopic(null)) : undefined}
         page={topic}
         wide={wide}
       >

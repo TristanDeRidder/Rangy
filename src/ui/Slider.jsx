@@ -11,12 +11,13 @@ export default function Slider({ id, label, hint, valueLabel, min, max, step, va
   const at = (v) => `calc(10px + (100% - 20px) * ${(v - min) / (max - min)})`;
   return (
     <div className={`flex flex-col ${disabled ? 'opacity-45' : ''}`}>
-      <div className="flex justify-between items-center font-mono text-[12px] tracking-[0.08em]">
+      <div className="flex justify-between items-center gap-2 font-mono text-[12px] tracking-[0.08em]">
         <span className="flex items-center gap-1.5">
           <label htmlFor={id}>{label}</label>
           {hint}
         </span>
-        <span className="font-semibold text-[13px]">{valueLabel}</span>
+        {/* waarde nooit over twee regels ("10 °C" naast de toggle op 1100 px, testronde #8) */}
+        <span className="font-semibold text-[13px] whitespace-nowrap">{valueLabel}</span>
       </div>
       <div className="relative h-7" style={{ '--f': frac }}>
         {marks.map((m) => (

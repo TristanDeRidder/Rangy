@@ -57,7 +57,8 @@ export default function Panel({ title, kicker, open, onClose, onBack, page, wide
           : 'invisible translate-x-full wide:translate-x-[calc(100%+16px)] [transition:translate_350ms_var(--ease-soft),visibility_0s_linear_350ms]'
       }`}
       aria-label={title} aria-hidden={!open}>
-      <header className={`flex items-center gap-3 ${wide ? 'justify-between pt-7 pr-6 pl-8' : 'pt-5 pr-5 pl-4'}`}>
+      {/* kop met een eigen achtergrond: inhoud die eronder schuift, blijft onzichtbaar (testronde #14) */}
+      <header className={`relative z-1 shrink-0 flex items-center gap-3 bg-bg-top wide:bg-surface ${wide ? 'justify-between pt-7 pr-6 pl-8' : 'pt-5 pr-5 pl-4 pb-1'}`}>
         {!wide && closeBtn}
         {backBtn}
         <div className="flex-1 flex flex-col gap-0.5 min-w-0">

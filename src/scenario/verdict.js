@@ -34,7 +34,7 @@ export function compareGuess(guessKm, rangeKm, today = true) {
   }
   const diffKm = Math.max(10, round10(Math.abs(rangeKm.mid - guessKm)));
   const kind = guessKm < low ? 'hoger' : 'lager';
-  return { kind, diffKm, text: `Rangy schat de bereik ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
+  return { kind, diffKm, text: `Rangy schat het bereik ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
 }
 
 /** Bovengrens van de schaal in de vergelijking: minstens 500 km, en altijd ruimte voor beide balken. */
@@ -78,7 +78,8 @@ export function tripRows(plan) {
   if (week && weekly.length) {
     const days = week.days.filter((d) => d.charged).map((d) => d.label);
     const n = week.charges + week.extra;
-    let chip = { tone: 'marge', text: `± ${n}× per week` };
+    // aantal laadbeurten neutraal, zoals in de week: geel betekent "hangt ervan af" (testronde #10)
+    let chip = { tone: 'neutral', text: `± ${n}× per week` };
     if (week.enRoute) chip = { tone: 'laadstop', text: 'Onderweg laden' };
     else if (week.extra) chip = { tone: 'laadstop', text: `${week.extra}× extra laden` };
     rows.push({

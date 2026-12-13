@@ -35,7 +35,8 @@ const CHARGING = [
   { id: 'ja', label: 'JA', text: 'thuis laden' },
   { id: 'nee', label: 'NEE', text: 'niet thuis laden' },
 ];
-const CHARGING_NONE = 'laden: nog niet gekozen';
+// niets gekozen: Rangy rekent zonder laadpunt thuis, en zegt dat ook (testronde #13)
+const CHARGING_NONE = 'rekent zonder laadpunt thuis';
 
 /**
  * Mijn ritten: "Jouw situatie" bovenaan, daaronder de ritten als uitklapmenu (één tegelijk open),
@@ -75,6 +76,8 @@ export default function TripsPanel({ open = true, plan, trips, situation, action
   const sorted = [...order.ids.filter((id) => byId[id]).map((id) => byId[id]), ...fresh.filter(isComplete)];
   const todoTrips = [...order.todo.filter((id) => byId[id]).map((id) => byId[id]), ...fresh.filter((t) => !isComplete(t))];
   const hasWeekly = trips.some((t) => t.days.length && isComplete(t));
+  // de volgorde blijft staan, maar kop en teller tellen meteen mee: een net ingevulde rit is niet meer "nog in te vullen" (testronde #2)
+  const todoCount = todoTrips.filter((t) => !isComplete(t)).length;
 
   /** Nieuwe rit met de naam die net ingevuld is, meteen open om aan te vullen (#28). */
   const add = (name) => {
@@ -137,15 +140,15 @@ export default function TripsPanel({ open = true, plan, trips, situation, action
         })}
         {!shownSafe && cut('safe', safeText)}
         {!shownHigh && cut('high', highText)}
-        {todoTrips.length > 0 && (
+        {todoCount > 0 && (
           // Scheiding: een nieuwe groep, bewust anders dan de groene stippellijnen van het bereik.
           <li className="flex flex-col gap-1.5 pl-8 pt-3.5 pb-0.5">
             <span className="flex items-center gap-2.5 font-mono text-[11px] font-semibold tracking-widest">
-              NOG IN TE VULLEN · {todoTrips.length}
+              NOG IN TE VULLEN · {todoCount}
               <span className="h-[1.5px] flex-1 bg-ink" aria-hidden="true" />
             </span>
             <span className="text-[13px] text-muted">
-              {todoTrips.length === 1 ? 'Telt' : 'Tellen'} nog niet mee tot je een afstand invult.
+              {todoCount === 1 ? 'Telt' : 'Tellen'} nog niet mee tot je een afstand invult.
             </span>
           </li>
         )}
@@ -216,7 +219,7 @@ function AddTrip({ onAdd }) {
             id="nieuwe-rit"
             autoFocus
             className="flex-1 min-w-0 h-11 px-3 rounded-xl border border-ink bg-surface font-mono text-[16px] font-semibold tracking-[0.06em] uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-muted"
-            placeholder="Naam, bv. Werk of Familie"
+            placeholder="Bv. Werk"
             value={name}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={onKeyDown}
@@ -295,7 +298,7 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <p className={label}>WANNEER LAAD JE MEESTAL?</p>
+              <p className={label}>OP WELKE DAGEN ZOU JE LADEN?</p>
               <DayChips value={situation.chargeDays} onChange={(chargeDays) => actions.setSituation({ chargeDays })} label="Laaddagen" suggested={suggested} />
               <p className="text-[12.5px] text-muted leading-[1.35]">
                 {situation.chargeDays.length

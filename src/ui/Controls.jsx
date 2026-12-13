@@ -95,7 +95,8 @@ function Fields({ inputs, weather, setSpeedKmh, setTempC, backToToday, onHint })
           onChange={setTempC}
           marks={TEMP_MARKS}
         />
-        {!weather.ready && <p className={note}>GEEN WEER VAN VANDAAG: RANGY REKENT MET DEZE TEMPERATUUR EN ZONDER WIND</p>}
+        {weather.loading && weather.mode === 'today' && <p className={note}>WEER LADEN…</p>}
+        {!weather.ready && !weather.loading && <p className={note}>GEEN WEER VAN VANDAAG: RANGY REKENT MET DEZE TEMPERATUUR EN ZONDER WIND</p>}
       </div>
     </div>
   );

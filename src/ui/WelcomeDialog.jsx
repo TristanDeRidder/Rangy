@@ -55,6 +55,8 @@ const STEPS = 4;
  *     Het overzicht achter het welkom is vervaagd, zodat het getal de inschatting niet stuurt.
  *  3. jouw situatie: thuisgemeente, thuis een laadpunt (JA/NEE) en bij NEE meteen de laaddagen
  *  4. je vaste ritten als chips; één ervan vul je meteen in (bestemming of afstand, dagen; bij "Andere" ook de naam).
+ *     Ritten starten zonder dagen: de bezoeker kiest ze zelf. KLAAR pas als de ingevulde rit een afstand en minstens
+ *     één dag heeft (testronde 13 december, #1 en #11).
  *     De andere staan in Mijn ritten als "nog in te vullen" en tellen niet mee tot ze een afstand hebben (walkthrough #3, #14).
  * Sluiten (Escape, naast het paneel tikken) mag altijd: dan blijven de standaardwaarden.
  *  - gsm: paneel dat onderaan binnenschuift; laptop: kaart in het midden
@@ -120,13 +122,16 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
     }
     const name = key === OTHER ? null : PRESETS[key].name.toLowerCase();
     const existing = name && trips.find((t) => t.name.toLowerCase() === name);
-    const id = existing ? existing.id : actions.addTrip(key === OTHER ? { name: '', km: 0, days: [] } : key).id;
+    // geen voorgekozen dagen: Werk kreeg anders MA–VR zonder dat de bezoeker die koos (testronde #11)
+    const id = existing ? existing.id : actions.addTrip(key === OTHER ? { name: '', km: 0, days: [] } : { ...PRESETS[key], days: [] }).id;
     setTripOf((m) => ({ ...m, [key]: { id, own: !existing } }));
     setPicked([...picked, key]);
     if (!fillKey) setFillKey(key);
   };
   const chipText = (key) => (key === OTHER ? '+ ANDERE' : (CHIP_LABEL[key] ?? PRESETS[key].name.toUpperCase()));
   const fillTrip = fillKey && trips.find((t) => t.id === tripOf[fillKey]?.id);
+  // KLAAR pas als de ingevulde rit meetelt: een afstand en minstens één dag
+  const ready = Boolean(fillTrip && fillTrip.km > 0 && fillTrip.days.length > 0);
 
   return (
     <dialog
@@ -153,9 +158,9 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
               Een eerlijke schatting, geen belofte
             </h2>
             <p className="text-[15px] leading-[1.4]">
-              Rangy rekent met één wagen: een Tesla Model Y RWD met 60 kWh. Door jouw wagen, rijstijl en het weer kunnen  de resultaten anders zijn, daarom zie je een marge.
+              Rangy rekent met één wagen: een Tesla Model Y RWD met 60 kWh. Door jouw wagen, rijstijl en het weer kunnen de resultaten anders zijn, daarom zie je een marge.
             </p>
-            <p className="text-[13.5px] leading-[1.4] text-muted">Er is geen verbinding met Tesla. Volg onderweg het bereik van je eigen wagen.</p>
+            <p className="text-[13.5px] leading-[1.4] text-muted">Rangy staat los van Tesla. Rij je later elektrisch, volg dan onderweg het bereik dat je wagen aangeeft.</p>
             <button
               type="button"
               className="self-start min-h-11 font-mono text-[12px] font-semibold tracking-[0.08em] underline underline-offset-3"
@@ -178,7 +183,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
             <h2 id="welkom-titel" ref={headRef} tabIndex={-1} className={`${title} outline-none`}>
               Hoeveel km haalt een elektrische wagen volgens jou?
             </h2>
-            <p className={note}>Op één volle batterij, vandaag. Schuif om te kiezen: een gok is goed genoeg.</p>
+            <p className={note}>Op één volle batterij, vandaag. Een gok is goed genoeg.</p>
             <p className="flex items-baseline gap-2" aria-hidden="true">
               <span className="font-doto font-black text-[72px] leading-17 tracking-[-2px]">{moved ? guess : '---'}</span>
               <span className="font-mono text-[14px] font-semibold tracking-[0.08em]">KM</span>
@@ -288,7 +293,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
             </div>
             {situation.charging === 'nee' && (
               <div className="flex flex-col gap-2 animate-fade-in">
-                <p className="font-mono text-[10.5px] text-muted tracking-widest">WANNEER LAAD JE NORMAAL? (OPTIONEEL)</p>
+                <p className="font-mono text-[10.5px] text-muted tracking-widest">OP WELKE DAGEN ZOU JE LADEN? (OPTIONEEL)</p>
                 <DayChips value={situation.chargeDays} onChange={(chargeDays) => actions.setSituation({ chargeDays })} label="Laaddagen" />
                 <p className={note}>Laad je op het werk? Duid je werkdagen aan. Rangy stelt laaddagen voor als je er geen aanduidt.</p>
               </div>
@@ -388,11 +393,22 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
             ) : (
               <p className={note}>Kies je ritten. Eén ervan vul je hier meteen in, de rest later bij Mijn ritten.</p>
             )}
+            {!ready && (
+              <p id="klaar-uitleg" className={note}>
+                {fillTrip ? 'Geef een afstand en minstens één dag in om verder te gaan.' : 'Kies minstens één rit om verder te gaan.'}
+              </p>
+            )}
             <div className="flex gap-2.5">
               <button type="button" className={btnBack} onClick={() => setStep(2)}>
                 TERUG
               </button>
-              <button type="button" className={`${btnPrimary} justify-center flex-1`} onClick={finish}>
+              <button
+                type="button"
+                className={`${btnPrimary} justify-center flex-1 disabled:opacity-35`}
+                disabled={!ready}
+                aria-describedby={ready ? undefined : 'klaar-uitleg'}
+                onClick={finish}
+              >
                 KLAAR
               </button>
             </div>

@@ -58,6 +58,9 @@ export default function RoadSceneSVG({ plan, play = true }) {
   // Een label rechts mag niet over de bereiklabels vallen, en geen label over een ander label aan dezelfde kant.
   // Het label hangt boven zijn paal: het beslaat [top - tagH, top].
   const placed = [];
+  // een label blijft binnen de tekening: anders raakt een verre rit de zin boven de baan (testronde #9).
+  // Is er boven de paal geen plaats meer, dan hangt het label lager, met de paal naar beneden.
+  const minTop = tagH + 2;
   const free = (side, top) =>
     !(side === 'right' && top - tagH < labelZone[1] && top > labelZone[0]) &&
     placed.every((p) => p.side !== side || top <= p.top - tagH || top - tagH >= p.top);
@@ -66,7 +69,7 @@ export default function RoadSceneSVG({ plan, play = true }) {
     const other = layout.side === 'left' ? 'right' : 'left';
     const y = yOf(marker.t);
     const s = Math.max(5, (12 * hwOf(y)) / HW_BOTTOM);
-    const top = Math.max(14, y - POLE * layout.pole - s / 2);
+    const top = Math.max(minTop, y - POLE * layout.pole - s / 2);
     const below = labelZone[1] + tagH;
     const options = [
       { side: layout.side, top },
@@ -79,7 +82,7 @@ export default function RoadSceneSVG({ plan, play = true }) {
         placed.filter((p) => p.side === side).flatMap((p) => [p.top - tagH, p.top + tagH]).map((t) => ({ side, top: t })),
       );
       return tops
-        .filter((o) => o.top >= tagH * 0.75 && o.top <= y - s && free(o.side, o.top))
+        .filter((o) => o.top >= minTop && o.top <= Math.max(y - s, minTop) && free(o.side, o.top))
         .sort((a, b) => Math.abs(a.top - top) - Math.abs(b.top - top))[0];
     };
     const pick = options.find((o) => free(o.side, o.top)) ?? nearest() ?? options[0];

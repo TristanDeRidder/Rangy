@@ -4,15 +4,20 @@ import { IconArrow } from './icons.jsx';
 import { btnPrimary, card, eyebrow, mono } from './cls.js';
 import { STATUS_COLOR, STATUS_LABEL } from '../scene/shared/theme.js';
 import { compareGuess, compareScaleKm, factorImpacts, tripRows, round10, FACTOR_REF } from '../scenario/verdict.js';
+import { rangeToday } from '../scenario/plan.js';
 
 const name = 'font-mono text-[12px] font-semibold tracking-[0.08em]';
 const sub = 'font-mono text-[11px] text-muted tracking-[0.06em]';
 const rowLine = 'py-3 border-b border-line last:border-b-0';
 
-/** Label in de kleur van de status; "todo" (nog in te vullen) in grijs. */
+/** Label in de kleur van de status; "todo" (nog in te vullen) in grijs; "neutral" wit met rand (aantal laadbeurten). */
 function Chip({ tone, children }) {
+  const neutral = tone === 'neutral';
   return (
-    <span className="shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider whitespace-nowrap" style={{ background: STATUS_COLOR[tone] ?? '#e6e6e6' }}>
+    <span
+      className={`shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider whitespace-nowrap ${neutral ? 'bg-white border border-ink' : ''}`}
+      style={neutral ? undefined : { background: STATUS_COLOR[tone] ?? '#e6e6e6' }}
+    >
       {children}
     </span>
   );
@@ -32,15 +37,19 @@ function Bar({ from = 0, to, soft, mark, scaleKm, color }) {
 
 /**
  * Jouw inschatting (uit het welkom) naast die van Rangy, op dezelfde schaal.
- * Met een gekozen temperatuur zegt de tekst "met jouw instellingen" in plaats van "vandaag" (walkthrough #7).
+ * De vraag in het welkom ging over vandaag: de vergelijking rekent daarom altijd met de temperatuur en de wind van
+ * vandaag en 110 km/u, ook als je zelf iets instelde (testronde 13 december, #6). Wijken jouw instellingen af, dan
+ * staat eronder waarmee je ritten wel rekenen (#5).
  */
 function Compare({ plan, weather, guessKm }) {
-  const today = weather?.mode !== 'chosen';
-  const { rangeKm } = plan;
+  const todayC = weather?.todayC ?? plan.inputs.tempC;
+  const rangeKm = rangeToday(plan, todayC);
+  const { tempC, speedKmh } = plan.inputs;
+  const own = tempC !== todayC || speedKmh !== 110;
   const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
   const scaleKm = compareScaleKm(guessKm, rangeKm);
-  const cmp = compareGuess(guessKm, rangeKm, today);
+  const cmp = compareGuess(guessKm, rangeKm, true);
   return (
     <section className={`${card} px-4`} aria-label="Jouw inschatting tegenover Rangy">
       {cmp && (
@@ -60,7 +69,7 @@ function Compare({ plan, weather, guessKm }) {
           <span className="flex flex-col gap-0.5">
             <span className={name}>RANGY SCHAT</span>
             <span className={sub}>
-              {today ? `VANDAAG · ${plan.inputs.tempC} °C · ${Math.round(plan.mix.snel * 100)} % SNELWEG` : `JOUW INSTELLINGEN · ${plan.inputs.tempC} °C`}
+              {`VANDAAG · ${todayC} °C · 110 KM/U · ${Math.round(plan.mix.snel * 100)} % SNELWEG`}
             </span>
           </span>
           <span className={name}>
@@ -77,6 +86,11 @@ function Compare({ plan, weather, guessKm }) {
       <p className={`py-3 ${cmp ? 'text-[15px] leading-[1.35] font-medium' : 'text-[13.5px] leading-[1.35] text-muted'}`}>
         {cmp ? cmp.text : 'Je gaf bij de start geen eigen inschatting.'}
       </p>
+      {own && (
+        <p className="pb-3 -mt-1.5 text-[13px] leading-[1.35] text-muted">
+          Je ritten hieronder rekenen met jouw instellingen: {tempC} °C en {speedKmh} km/u op de snelweg.
+        </p>
+      )}
     </section>
   );
 }
@@ -163,9 +177,9 @@ export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExpl
       <section className="flex flex-col gap-2 p-4 rounded-2xl bg-[#efefef]">
         <h3 className={`${mono} text-[12px] font-semibold`}>HOE RANGY DIT BEREKENT</h3>
         <p className="text-[13px] leading-[1.4] text-[#4a4a4a]">
-          Een schatting voor een Tesla Model Y Standard RWD (60 kWh){' '}
-          {weather?.mode === 'chosen' ? 'met jouw temperatuur en de wind van vandaag' : `en het weer van vandaag in ${weather?.place ?? 'Gent'}`}. Rangy staat los van Tesla. Volg onderweg het
-          bereik dat je wagen zelf aangeeft.
+          Een schatting voor een Tesla Model Y Standard RWD (60 kWh) bij{' '}
+          {weather?.mode === 'chosen' ? `${plan.inputs.tempC} °C (zelf gekozen)` : `het weer van vandaag in ${weather?.place ?? 'Gent'}`}, {plan.inputs.speedKmh} km/u op de
+          snelweg en de wind van vandaag. Rangy staat los van Tesla. Rij je later elektrisch, volg dan onderweg het bereik dat je wagen aangeeft.
         </p>
         <button type="button" className="self-start min-h-9 font-mono text-[11px] font-semibold tracking-[0.08em] underline underline-offset-3" onClick={onExplain}>
           HOE REKENT RANGY? →

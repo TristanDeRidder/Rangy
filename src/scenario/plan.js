@@ -27,6 +27,17 @@ const cond = (inputs, t) => ({
   wind: inputs.wind ?? null,
 });
 
+/**
+ * Bereik voor de vergelijking met de eigen inschatting (Conclusie): die vraag ging over "vandaag", dus altijd met de
+ * temperatuur en de wind van vandaag en 110 km/u, ook als de gebruiker zelf iets instelde (testronde 13 december, #6).
+ * Zelfde mix als het grote getal.
+ * @param {object} plan  uit buildPlan
+ * @param {number} todayC  temperatuur van vandaag (zonder weer: de ingestelde)
+ */
+export function rangeToday(plan, todayC) {
+  return mixRange(plan.mix, cond({ ...plan.inputs, tempC: todayC, speedKmh: 110 }));
+}
+
 /** Terugrit: zelfde stukken in omgekeerde volgorde en richting. */
 const returnLeg = (segments) =>
   [...segments].reverse().map((g) => ({ ...g, bearingDeg: g.bearingDeg == null ? null : (g.bearingDeg + 180) % 360 }));
@@ -65,7 +76,8 @@ export function dayTotals(trips, inputs) {
     return {
       day,
       label,
-      km: ts.reduce((s, t) => s + tripDistance(t), 0),
+      // km zoals Mijn ritten ze toont: eerst de afstand enkel afronden, dan verdubbelen (55 km enkel = 110 km, niet 109; testronde #15)
+      km: ts.reduce((s, t) => s + Math.round(t.km) * (t.roundTrip ? 2 : 1), 0),
       trips: ts.map((t) => t.id),
       share,
       status: ts.length ? shareStatus(share) : null,

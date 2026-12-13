@@ -53,7 +53,7 @@ export async function fetchRoute(from, to, signal) {
     const detail = await res.json().then((b) => String(b?.message ?? ''), () => '');
     if (res.status === 401 || res.status === 403) throw new Error('De routedienst werkt nu niet. Geef de afstand zelf in.');
     if (res.status === 429) throw new Error('Te veel routes opgevraagd vandaag. Probeer morgen opnieuw of geef de afstand zelf in.');
-    if (res.status === 400 && detail) throw new Error(`Het weer van vandaag is niet beschikbaar.`);
+    if (res.status === 400 && detail) throw new Error('Geen route gevonden. Geef de afstand zelf in.');
     throw new Error('Er liep iets mis bij de routedienst. Probeer opnieuw of geef de afstand zelf in.');
   }
 

@@ -39,7 +39,7 @@
           "type": "items",
           "items": [
             { "color": "reach", "label": "{label.haalbaar}", "text": "Binnen het zekere bereik: je komt aan met minstens {res} % in de batterij." },
-            { "color": "margin", "label": "{label.marge}", "text": "Binnen het mogelijke bereik, maar niet zeker met {res} % reserve: het hangt af van de wagen en hoe je rijdt." },
+            { "color": "margin", "label": "{label.marge}", "text": "Binnen het mogelijke bereik, maar niet zeker met {res} % reserve: het hangt af van het weer en hoe je rijdt." },
             { "color": "charge", "label": "{label.laadstop}", "text": "Langer dan het mogelijke bereik: je moet onderweg laden." }
           ]
         },
@@ -84,6 +84,7 @@
       "sub": "Tesla Model Y Standard RWD · 60 kWh",
       "blocks": [
         { "type": "lead", "text": "Alle cijfers in Rangy gelden voor één wagen. Zo kan je ritten en omstandigheden eerlijk vergelijken." },
+        { "type": "p", "text": "RWD staat voor achterwielaandrijving (rear-wheel drive): alleen de achterwielen worden aangedreven. kWh (kilowattuur) zegt hoeveel energie de batterij kan opslaan: hoe meer kWh, hoe verder je komt." },
         {
           "type": "table",
           "caption": "VASTE WAARDEN VAN DE REFERENTIEWAGEN, NIET JOUW INSTELLINGEN",
@@ -136,10 +137,10 @@
       "group": "factoren",
       "title": "Snelheid",
       "sub": "Hoe sneller, hoe meer luchtweerstand",
-      "short": "Met de slider kies je je snelheid op de snelweg. Hoe sneller je rijdt, hoe harder de wagen tegen de lucht in moet duwen. Die luchtweerstand groeit met het kwadraat van de snelheid.",
+      "short": "Met de schuifbalk kies je je snelheid op de snelweg. Hoe sneller je rijdt, hoe harder de wagen tegen de lucht in moet duwen. Die luchtweerstand groeit met het kwadraat van de snelheid.",
       "video": null,
       "blocks": [
-        { "type": "lead", "text": "Met de slider stel je in hoe snel je op de snelweg rijdt. Hoe sneller, hoe meer energie elke kilometer kost." },
+        { "type": "lead", "text": "Met de schuifbalk stel je in hoe snel je op de snelweg rijdt. Hoe sneller, hoe meer energie elke kilometer kost." },
         {
           "type": "bars",
           "rows": [
@@ -150,9 +151,9 @@
           "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · SNELWEG · {baseTemp} °C · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
         },
         { "type": "p", "text": "De wagen moet de lucht voor zich uit duwen. Die luchtweerstand groeit met het kwadraat van de snelheid: dubbel zo snel is vier keer zoveel weerstand. Rolweerstand en elektronica veranderen veel minder." },
-        { "type": "p", "text": "Op de andere wegen speelt de slider geen rol. In de bebouwde kom volgt Rangy een testcyclus, op de expresweg de limiet ± {tol} km/u. Kent de route een limiet op de snelweg, dan rijdt Rangy daar nooit sneller dan die limiet + {tol} km/u." },
+        { "type": "p", "text": "Op de andere wegen speelt de schuifbalk geen rol. In de bebouwde kom volgt Rangy een testcyclus, op de expresweg de limiet ± {tol} km/u. Kent de route een limiet op de snelweg, dan rijdt Rangy daar nooit sneller dan die limiet + {tol} km/u." },
         { "type": "h", "text": "CONSTANT OF WISSELEND" },
-        { "type": "p", "text": "De slider is je kruissnelheid: de snelheid die je meestal aanhoudt. Rangy rekent alsof je die constant rijdt. Rij je afwisselend trager en sneller, dan kost dat meer, ook al is het gemiddelde hetzelfde. De snelle stukken kosten meer energie dan je op de trage stukken die bespaart, omdat de luchtweerstand met het kwadraat stijgt." },
+        { "type": "p", "text": "De schuifbalk is je kruissnelheid: de snelheid die je meestal aanhoudt. Rangy rekent alsof je die constant rijdt. Rij je afwisselend trager en sneller, dan kost dat meer, ook al is het gemiddelde hetzelfde. De snelle stukken kosten meer energie dan je op de trage stukken die bespaart, omdat de luchtweerstand met het kwadraat stijgt." },
         {
           "type": "bars",
           "rows": [
@@ -274,7 +275,7 @@
         { "type": "p", "text": "Bij kou draait de verwarming. Hoe trager je rijdt, hoe langer elke kilometer duurt, en hoe meer verwarming per kilometer. Daardoor zakt het bereik in de bebouwde kom het sterkst: van {roads.0.kom} naar {roads.1.kom} km, op de snelweg van {roads.0.snel} naar {roads.1.snel} km." },
         { "type": "h", "text": "JE ROUTE" },
         { "type": "p", "text": "Kies je bij een rit een bestemming, dan vraagt Rangy de route op bij GraphHopper, van het midden van je thuisgemeente naar het midden van de bestemming. Elk stuk route krijgt een soort weg op basis van de wegklasse en de snelheidslimiet uit OpenStreetMap: snelwegen en wegen vanaf 100 km/u tellen als snelweg, wegen met een limiet van 70 tot 90 km/u als expresweg, de rest als bebouwde kom. Hoofdwegen zonder gekende limiet tellen als expresweg." },
-        { "type": "p", "text": "Geef je de afstand zelf in, dan rekent Rangy met de verdeling van de voorbeeldrit, of anders met {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Is de rit langer dan {long.km} km in één richting, dan rekent Rangy met vooral snelweg: {long.kom} % bebouwde kom, {long.expres} % expresweg en {long.snel} % snelweg." },
+        { "type": "p", "text": "Geef je de afstand zelf in, dan rekent Rangy met de verdeling voor dat soort rit, of anders met {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Is de rit langer dan {long.km} km in één richting, dan rekent Rangy met vooral snelweg: {long.kom} % bebouwde kom, {long.expres} % expresweg en {long.snel} % snelweg." },
         { "type": "note", "text": "Indeling in drie soorten weg, standaardverdeling, de verdeling voor lange ritten en het midden van een gemeente of deelgemeente (gewogen naar waar de adressen liggen): eigen keuze. Adressen: BeST Address (FOD BOSA); deelgemeenten zonder eigen postnaam via de statistische sectoren van Statbel. Expresweg in een rit zonder route: {expres} km/u, eigen aanname. In Vlaanderen is 70 km/u de standaard buiten de bebouwde kom; 90 km/u mag alleen onder voorwaarden, zoals een afgescheiden fietspad (ETSC, 2017)." },
         { "type": "h", "text": "TERREIN" },
         { "type": "p", "text": "Rangy rekent elke rit als vlak. Je kan het terrein daarom niet instellen. In Vlaanderen zijn de meeste ritten vlak of licht glooiend. Bovendien rij je bij heen en terug evenveel bergop als bergaf, en bergaf wint de wagen een deel terug. Je verliest dus alleen het deel dat je niet terugwint. Zo zou het bereik veranderen met afwisselend bergop en bergaf:" },
@@ -311,9 +312,9 @@
         { "type": "lead", "text": "Het bereik bovenaan geldt voor jouw mix van wegen: welk deel van je kilometers in de bebouwde kom, op een expresweg en op de snelweg ligt." },
         { "type": "p", "if": "own", "text": "Jouw mix nu: {own.kom} % bebouwde kom, {own.expres} % expresweg en {own.snel} % snelweg." },
         { "type": "p", "text": "Rangy telt daarvoor je vaste ritten samen, gewogen naar hoeveel kilometer je er per week mee rijdt. Ritten die af en toe terugkomen, tellen niet mee: die staan elk apart op de baan, met hun eigen wegen." },
-        { "type": "p", "text": "Kies je bij een rit een bestemming, dan komt de verdeling uit de route. Geef je de afstand zelf in, dan rekent Rangy met de verdeling van de voorbeeldrit, en bij een rit van meer dan {long.km} km in één richting met vooral snelweg." },
+        { "type": "p", "text": "Kies je bij een rit een bestemming, dan komt de verdeling uit de route. Geef je de afstand zelf in, dan rekent Rangy met de verdeling voor dat soort rit, en bij een rit van meer dan {long.km} km in één richting met vooral snelweg." },
         { "type": "p", "text": "Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Wat elke soort weg kost, staat bij Soort weg en terrein." },
-        { "type": "note", "text": "Standaardmix, verdeling van de voorbeeldritten en verdeling voor lange ritten: eigen aanname." }
+        { "type": "note", "text": "Standaardmix, verdeling per soort rit en verdeling voor lange ritten: eigen aanname." }
       ]
     },
     {
@@ -344,12 +345,12 @@
       "id": "disclaimer",
       "group": "over",
       "title": "Disclaimer & bronnen",
-      "sub": "Een schatting, geen band met Tesla",
+      "sub": "Een schatting, los van Tesla",
       "blocks": [
         { "type": "lead", "text": "Rangy geeft een schatting, geen belofte. Vertrouw er niet blindelings op." },
         { "type": "p", "text": "Alle cijfers gelden voor de referentiewagen. Zeker haalbaar betekent dat je aankomt met nog {res} % in de batterij; het mogelijke bereik gaat tot een lege batterij. Jouw wagen, je rijstijl, het verkeer, wind die anders waait dan voorspeld, hellingen en de staat van de batterij kunnen het echte bereik doen afwijken. Gebruik Rangy om te zien wat een elektrisch voertuig ongeveer aankan, niet om een rit tot op de kilometer te plannen." },
-        { "type": "p", "text": "Onderweg geldt wat je wagen zelf aangeeft: volg het bereik en de batterij op het scherm van je wagen, en laad tijdig als je twijfelt. Je blijft zelf verantwoordelijk voor je rit en je laadstops." },
-        { "type": "h", "text": "GEEN BAND MET TESLA" },
+        { "type": "p", "text": "Rij je later elektrisch, dan geldt onderweg wat je wagen zelf aangeeft: volg het bereik en de batterij op het scherm van je wagen, en laad tijdig als je twijfelt. Je blijft zelf verantwoordelijk voor je rit en voor waar je laadt." },
+        { "type": "h", "text": "LOS VAN TESLA" },
         { "type": "p", "text": "Rangy is een onafhankelijk studentenproject. Het is niet verbonden met Tesla, Inc. en wordt niet door Tesla gesponsord of goedgekeurd. Tesla en Model Y zijn merken van Tesla, Inc.; Rangy gebruikt die namen alleen om de referentiewagen aan te duiden. Alle cijfers komen uit een eigen rekenmodel op basis van publieke bronnen, niet uit gegevens van Tesla." },
         { "type": "h", "text": "PRIVACY" },
         { "type": "p", "text": "Je ritten en je situatie blijven op dit toestel. Rangy vraagt geen account. Voor een route stuurt Rangy alleen het midden van twee gemeenten naar GraphHopper, nooit een adres. Voor het weer stuurt Rangy het midden van je thuisgemeente of -deelgemeente (afgerond op ± 1 km), of van Gent zolang je er geen gekozen hebt, naar API Ninjas." },

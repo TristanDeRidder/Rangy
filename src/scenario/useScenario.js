@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { buildPlan } from './plan.js';
 import { PRESETS, normalizeTrip, normalizeSituation } from './trips.js';
-import { loadTrips, saveTrips, loadSituation, saveSituation, loadGuess, saveGuess, loadTempChoice, saveTempChoice } from './storage.js';
+import { loadTrips, saveTrips, loadSituation, saveSituation, loadGuess, saveGuess, loadTempChoice, saveTempChoice, loadSpeed, saveSpeed } from './storage.js';
 import { placeOf } from '../route/municipalities.js';
 import { fetchRoute } from '../route/routeApi.js';
 
@@ -27,7 +27,12 @@ const storage = () => {
  */
 export function useScenario(initial = {}) {
   // omstandigheden
-  const [speedKmh, setSpeedKmh] = useState(initial.speedKmh ?? 110);
+  // snelheid blijft bewaard na herladen, net als een gekozen temperatuur (testronde #5)
+  const [speedKmh, setSpeedState] = useState(() => initial.speedKmh ?? loadSpeed(storage()));
+  const setSpeedKmh = useCallback((v) => {
+    setSpeedState(v);
+    saveSpeed(storage(), v);
+  }, []);
   // temperatuur: 'today' = die van vandaag (App zet ze via setTodayTemp), 'chosen' = met de slider gekozen
   const [savedTemp] = useState(() => loadTempChoice(storage()));
   const [tempMode, setTempMode] = useState(initial.tempC != null ? 'chosen' : savedTemp.mode);
