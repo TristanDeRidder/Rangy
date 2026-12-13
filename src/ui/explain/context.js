@@ -121,7 +121,7 @@ export function staticContext() {
   return cache;
 }
 
-/** Alle cijfers voor een onderwerp: de vaste plus wat uit het plan komt (zeker en mogelijk bereik, zwaarste dag). */
+/** Alle cijfers voor een onderwerp: de vaste plus wat uit het plan komt (zeker en mogelijk bereik, zwaarste dag, jouw mix). */
 export function planContext(plan) {
   const ctx = { ...staticContext() };
   if (!plan) return ctx;
@@ -129,5 +129,7 @@ export function planContext(plan) {
   ctx.range = { safe: r10(b.safe), high: r10(b.high), mid: r10(b.mid) };
   const busy = plan.busiest;
   if (busy && busy.km > 0) ctx.busy = { km: Math.round(busy.km), pct: Math.round(busy.share.worst * 100) };
+  // jouw mix (Mix van wegen), alleen met vaste ritten; anders geldt de standaardmix
+  if (busy && busy.km > 0) ctx.own = { kom: pct(plan.mix.kom), expres: pct(plan.mix.expres), snel: pct(plan.mix.snel) };
   return ctx;
 }
