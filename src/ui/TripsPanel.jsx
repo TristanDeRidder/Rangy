@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STATUS_COLOR, STATUS_LABEL } from '../scene/shared/theme.js';
 import { DAYS, isComplete } from '../scenario/trips.js';
 import { KG_PER_PASSENGER, KG_PER_BAG, MAX_PASSENGERS, MAX_BAGS, extraKgOf } from '../scenario/vehicle.js';
@@ -42,11 +42,12 @@ const CHARGING_NONE = 'laden: nog niet gekozen';
  * van licht naar zwaar, met de grenzen van het zekere en het mogelijke bereik ertussen.
  * Ritten zonder afstand staan onderaan als "nog in te vullen": ze tellen nog niet mee (walkthrough #3).
  * Alles blijft op het toestel (zie scenario/storage.js).
- * @param {{ plan: object, trips: object[], situation: object, actions: object, focus?: string|null, onHint?: Function }} props
+ * @param {{ open?: boolean, plan: object, trips: object[], situation: object, actions: object, focus?: string|null, onHint?: Function }} props
+ *        open: of het paneel open staat; de volgorde wordt alleen bij het openen bepaald
  *        focus: wat bij het openen al open staat, 'situatie' of het id van een rit
  *        onHint: opent de "?" (bv. uitleg bij de mix van wegen)
  */
-export default function TripsPanel({ plan, trips, situation, actions, focus, onHint }) {
+export default function TripsPanel({ open = true, plan, trips, situation, actions, focus, onHint }) {
   const [openId, setOpenId] = useState(focus ?? null);
   // welke ritten net open- of dichtklapten: hun pijltje draait mee (animatie 5)
   const [changed, setChanged] = useState([]);
@@ -55,15 +56,19 @@ export default function TripsPanel({ plan, trips, situation, actions, focus, onH
     setOpenId((cur) => (cur === id ? null : id));
   };
   const stats = plan.tripStats;
-  // volgorde van licht naar zwaar, maar alleen opnieuw sorteren bij het open- of dichtklappen:
-  // anders springt een rit weg terwijl je hem aanpast
+  // volgorde van licht naar zwaar, maar alleen bepaald bij het openen van Mijn ritten (walkthrough #13):
+  // zolang het paneel open is, blijft elke rit op zijn plaats, ook na het dichtklappen of aanpassen.
+  // Wat je veranderde, staat bij het volgende openen op zijn nieuwe plaats.
   // ook de groep (ingevuld of nog in te vullen) wordt alleen dan bepaald: een rit die je net invult, blijft staan
   const sortIds = () => {
     const done = trips.filter(isComplete).sort((a, b) => stats[a.id].share.worst - stats[b.id].share.worst);
     return { ids: done.map((t) => t.id), todo: trips.filter((t) => !isComplete(t)).map((t) => t.id) };
   };
   const [order, setOrder] = useState(sortIds);
-  useEffect(() => setOrder(sortIds()), [openId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // vóór het tekenen, zodat de oude volgorde niet even zichtbaar is terwijl het paneel binnenschuift
+  useLayoutEffect(() => {
+    if (open) setOrder(sortIds());
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const byId = Object.fromEntries(trips.map((t) => [t.id, t]));
   const known = new Set([...order.ids, ...order.todo]);
   const fresh = trips.filter((t) => !known.has(t.id));

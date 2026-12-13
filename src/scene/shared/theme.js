@@ -5,7 +5,7 @@ export const COLORS = {
   road: '#26292C',
   reach: '#1DBF73', // haalbaar
   margin: '#F5C518', // hangt ervan af
-  charge: '#FF7A3D', // laadstop nodig
+  charge: '#FF7A3D', // onderweg laden
   car: '#FFFFFF',
   carGlass: '#1E2328',
   ground: '#E4EAEE',
@@ -20,5 +20,5 @@ export const STATUS_COLOR = {
 export const STATUS_LABEL = {
   haalbaar: 'Haalbaar',
   marge: 'Hangt ervan af',
-  laadstop: 'Laadstop nodig',
+  laadstop: 'Onderweg laden',
 };

@@ -46,7 +46,7 @@ export function compareScaleKm(guessKm, rangeKm) {
 export const STATUS_ADVICE = {
   haalbaar: 'Haal je zeker, met 10 % reserve',
   marge: 'Hangt af van je snelheid en het weer',
-  laadstop: 'Reken op een laadstop onderweg',
+  laadstop: 'Je moet onderweg laden. Rangy rekent zonder laden op je bestemming',
 };
 
 const listNl = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} en ${items.at(-1)}`);

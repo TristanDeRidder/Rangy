@@ -43,6 +43,7 @@
             { "color": "charge", "label": "{label.laadstop}", "text": "Langer dan het mogelijke bereik: je moet onderweg laden." }
           ]
         },
+        { "type": "note", "text": "Rangy rekent heen en terug zonder te laden op je bestemming: eigen aanname. Laad je daar wel, dan kom je verder." },
         { "type": "h", "text": "JE WEEK" },
         { "type": "p", "text": "Bij Week zie je wat je ritten over een hele week betekenen. Heb je thuis een laadpunt, dan begint elke dag vol en zie je per dag hoeveel van de batterij je gebruikt. Zonder laadpunt thuis zie je hoe vol de batterij elke dag nog is en op welke dagen je laadt, bv. op het werk of aan een snellader." },
         { "type": "note", "text": "De week rekent met de minst zuinige variant, zodat je niet tekortkomt. Meer bij Laden en voorverwarmen." }
