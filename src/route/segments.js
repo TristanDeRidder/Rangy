@@ -12,6 +12,13 @@
  *  - geen limiet bekend: trunk                → expresweg, 90 km/u
  *  - geen limiet bekend: primary, secondary   → expresweg, 70 km/u (standaard buiten de bebouwde kom in Vlaanderen)
  *  - de rest                                  → bebouwde kom
+ *
+ * Nagekeken voor België (pakket 13): in OpenStreetMap is motorway de autosnelweg (meestal een A-nummer,
+ * bord F5); trunk is vooral de autoweg (bord F9) en "opgewaardeerde" primaire wegen (OpenStreetMap Wiki,
+ * WikiProject Belgium/Conventions/Highways). Zo'n weg mag 120 km/u met twee rijstroken per richting en een
+ * middenberm (Wegcode, art. 11.2), maar is in Vlaanderen vaak 70–90 km/u. Daarom beslist de limiet eerst:
+ * trunk met 120 telt als snelweg, trunk met 70–90 als expresweg. Zwak punt: een trunk van 120 km/u zonder
+ * ingevulde limiet (bv. delen van de N4 Namen–Aarlen) telt als expresweg aan 90 km/u.
  */
 import { EXPRES_LIMIT_KMH } from '../scenario/roads.js';
 

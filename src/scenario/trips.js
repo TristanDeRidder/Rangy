@@ -21,6 +21,23 @@ export const WEEKDAYS = [0, 1, 2, 3, 4];
 export const DEFAULT_MIX = { kom: 0.4, expres: 0.2, snel: 0.4 };
 
 /**
+ * Lange rit zonder bestemming (walkthrough #19): vanaf LONG_KM enkel rekent Rangy met vooral snelweg,
+ * ook als de voorbeeldrit een andere verdeling had. Alleen het begin en het einde liggen in de bebouwde kom
+ * of op een expresweg [eigen aanname].
+ */
+export const LONG_KM = 150;
+export const LONG_MIX = { kom: 0.05, expres: 0.1, snel: 0.85 };
+
+/**
+ * Mix waarmee het model rekent: uit de route, of zonder route de bewaarde verdeling,
+ * of LONG_MIX voor een lange rit. De bewaarde mix blijft staan: wordt de rit weer korter, dan geldt die opnieuw.
+ */
+export function mixOf(t) {
+  if (t.segments?.length) return t.mix;
+  return t.km > LONG_KM ? LONG_MIX : t.mix;
+}
+
+/**
  * "Jouw situatie" bij een eerste bezoek.
  *  - chargeDays  dagen waarop je laadt als je geen thuislader hebt (0 = maandag … 6 = zondag).
  *                Leeg = Rangy stelt zelf laaddagen voor.

@@ -11,7 +11,7 @@
 import { mixRange, batteryShare, routeShare, shareStatus, weightedMix, RESERVE } from './roads.js';
 import { WIND_ENABLED, normalizeWind } from './wind.js';
 import { WARMUP_ENABLED, warmupShare } from './warmup.js';
-import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly, isComplete } from './trips.js';
+import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly, isComplete, mixOf } from './trips.js';
 import { extraKgOf } from './vehicle.js';
 import { scaleMaxKm, toT } from '../scene/shared/projection.js';
 
@@ -35,7 +35,7 @@ const returnLeg = (segments) =>
 function drivingShare(t, inputs) {
   const c = cond(inputs, t);
   if (t.segments?.length) return routeShare(t.roundTrip ? [...t.segments, ...returnLeg(t.segments)] : t.segments, c);
-  return batteryShare(tripDistance(t), t.mix, c);
+  return batteryShare(tripDistance(t), mixOf(t), c);
 }
 
 /**
@@ -226,7 +226,7 @@ export function buildPlan(input) {
   const occasional = trips.filter((t) => !isWeekly(t));
 
   // het grote getal: bereik met je eigen mix, gewogen naar je km per week (zonder lading)
-  const mix = weightedMix(weekly.map((t) => ({ km: tripDistance(t) * t.days.length, mix: t.mix }))) ?? DEFAULT_MIX;
+  const mix = weightedMix(weekly.map((t) => ({ km: tripDistance(t) * t.days.length, mix: mixOf(t) }))) ?? DEFAULT_MIX;
   const range = mixRange(mix, cond(inputs));
 
   const days = dayTotals(trips, inputs);

@@ -14,7 +14,7 @@ import { cityWinter, highwayWinter } from '../../scenario/winter.js';
 import { TERRAIN, KG_PER_PASSENGER, KG_PER_BAG } from '../../scenario/vehicle.js';
 import { RESERVE, EXPRES_LIMIT_KMH, SPEED_TOLERANCE_KMH } from '../../scenario/roads.js';
 import { CHARGE_FROM, CHARGE_TO } from '../../scenario/plan.js';
-import { DEFAULT_MIX } from '../../scenario/trips.js';
+import { DEFAULT_MIX, LONG_KM, LONG_MIX } from '../../scenario/trips.js';
 import { STATUS_LABEL } from '../../scene/shared/theme.js';
 
 export const r10 = (km) => Math.round(km / 10) * 10;
@@ -94,6 +94,7 @@ function buildStatic() {
     baseTemp: BASE.tempC,
     baseSpeed: BASE.speedKmh,
     mix: { kom: pct(DEFAULT_MIX.kom), expres: pct(DEFAULT_MIX.expres), snel: pct(DEFAULT_MIX.snel) },
+    long: { km: LONG_KM, kom: pct(LONG_MIX.kom), expres: pct(LONG_MIX.expres), snel: pct(LONG_MIX.snel) },
     label: Object.fromEntries(Object.entries(STATUS_LABEL).map(([k, v]) => [k, v.toUpperCase()])),
     speed: speedRows(),
     variation: { ...variation, loss: nl1(variation.lossPct) },
