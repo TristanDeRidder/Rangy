@@ -34,7 +34,7 @@ export function compareGuess(guessKm, rangeKm, today = true) {
   }
   const diffKm = Math.max(10, round10(Math.abs(rangeKm.mid - guessKm)));
   const kind = guessKm < low ? 'hoger' : 'lager';
-  return { kind, diffKm, text: `Rangy schat de actieradius ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
+  return { kind, diffKm, text: `Rangy schat de bereik ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
 }
 
 /** Bovengrens van de schaal in de vergelijking: minstens 500 km, en altijd ruimte voor beide balken. */

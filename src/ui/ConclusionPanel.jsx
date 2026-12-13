@@ -83,7 +83,7 @@ function Compare({ plan, weather, guessKm }) {
 
 const FACTOR_TEXT = {
   temperatuur: (i) => ({ title: 'TEMPERATUUR', value: `${i.tempC} °C · TEGENOVER ${FACTOR_REF.tempC} °C` }),
-  snelheid: (i) => ({ title: 'SNELHEID OP DE SNELWEG', value: `${i.speedKmh} KM/H · TEGENOVER ${FACTOR_REF.speedKmh} KM/H` }),
+  snelheid: (i) => ({ title: 'SNELHEID OP DE SNELWEG', value: `${i.speedKmh} KM/U · TEGENOVER ${FACTOR_REF.speedKmh} KM/U` }),
   wind: (i) => ({ title: 'WIND', value: `${windKmh(i.wind)} KM/U · ${compass(i.wind.fromDeg)} · TEGENOVER WINDSTIL` }),
 };
 
@@ -163,7 +163,7 @@ export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExpl
       <section className="flex flex-col gap-2 p-4 rounded-2xl bg-[#efefef]">
         <h3 className={`${mono} text-[12px] font-semibold`}>HOE RANGY DIT BEREKENT</h3>
         <p className="text-[13px] leading-[1.4] text-[#4a4a4a]">
-          Een inschatting met testdata van een Tesla Model Y Standard RWD (60 kWh){' '}
+          Een schatting voor een Tesla Model Y Standard RWD (60 kWh){' '}
           {weather?.mode === 'chosen' ? 'met jouw temperatuur en de wind van vandaag' : `en het weer van vandaag in ${weather?.place ?? 'Gent'}`}. Rangy staat los van Tesla. Volg onderweg het
           bereik dat je wagen zelf aangeeft.
         </p>

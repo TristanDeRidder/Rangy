@@ -38,7 +38,7 @@ function main(plan, busiest, occ, todo) {
     sentences.push(
       {
         haalbaar: 'Je zwaarste dag haal je zeker.',
-        marge: 'Je zwaarste dag hangt ervan af.',
+        marge: 'Je zwaarste dag haal je misschien.',
         laadstop: 'Op je zwaarste dag moet je onderweg laden.',
       }[busiest.status],
     );

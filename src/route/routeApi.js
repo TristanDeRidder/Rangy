@@ -51,17 +51,17 @@ export async function fetchRoute(from, to, signal) {
   }
   if (!res.ok) {
     const detail = await res.json().then((b) => String(b?.message ?? ''), () => '');
-    if (res.status === 401 || res.status === 403) throw new Error('Ongeldige of ontbrekende sleutel (GRAPHHOPPER_KEY).');
+    if (res.status === 401 || res.status === 403) throw new Error('De routedienst werkt nu niet. Geef de afstand zelf in.');
     if (res.status === 429) throw new Error('Te veel routes opgevraagd vandaag. Probeer morgen opnieuw of geef de afstand zelf in.');
-    if (res.status === 400 && detail) throw new Error(`Geen route gevonden (${detail}).`);
-    throw new Error(`De routedienst gaf een fout (${res.status}).`);
+    if (res.status === 400 && detail) throw new Error(`Het weer van vandaag is niet beschikbaar.`);
+    throw new Error('Er liep iets mis bij de routedienst. Probeer opnieuw of geef de afstand zelf in.');
   }
 
   const json = await res.json();
   const path = json?.paths?.[0];
   if (!path) throw new Error('Geen route gevonden.');
   const result = segmentsFromPath(path);
-  if (!result.segments.length) throw new Error('De route bevat geen bruikbare stukken.');
+  if (!result.segments.length) throw new Error('Rangy kan deze route niet gebruiken. Geef de afstand zelf in.');
   cache.set(key, result);
   return result;
 }

@@ -153,9 +153,9 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
               Een eerlijke schatting, geen belofte
             </h2>
             <p className="text-[15px] leading-[1.4]">
-              Rangy rekent met één wagen: een Tesla Model Y RWD met 60 kWh. Jouw wagen, je rijstijl en het weer kunnen afwijken, daarom zie je een marge.
+              Rangy rekent met één wagen: een Tesla Model Y RWD met 60 kWh. Door jouw wagen, rijstijl en het weer kunnen  de resultaten anders zijn, daarom zie je een marge.
             </p>
-            <p className="text-[13.5px] leading-[1.4] text-muted">Er is geen connectie met Tesla. Volg onderweg het bereik van je eigen wagen.</p>
+            <p className="text-[13.5px] leading-[1.4] text-muted">Er is geen verbinding met Tesla. Volg onderweg het bereik van je eigen wagen.</p>
             <button
               type="button"
               className="self-start min-h-11 font-mono text-[12px] font-semibold tracking-[0.08em] underline underline-offset-3"
@@ -367,7 +367,7 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
                 )}
                 {fillKey === OTHER && (
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="welkom-naam" className="font-mono text-[10.5px] text-muted tracking-[0.1em]">NAAM VAN DE RIT</label>
+                    <label htmlFor="welkom-naam" className="font-mono text-[10.5px] text-muted tracking-widest">NAAM VAN DE RIT</label>
                     <input
                       id="welkom-naam"
                       className="h-11 px-3 rounded-xl border border-ink bg-surface font-mono text-[16px] font-semibold tracking-[0.06em] uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-muted"

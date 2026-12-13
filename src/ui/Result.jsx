@@ -31,7 +31,7 @@ export default function Result({ plan, weatherReady, onCar }) {
           className="flex items-center gap-1.5 min-h-8 short:min-h-7 font-mono text-[11px] text-muted tracking-[0.06em] wide:text-[12px]"
           onClick={onCar}
         >
-          <span className="underline underline-offset-3">TESLA MODEL Y RWD · 60 KWH</span>
+          <span className="underline underline-offset-3">TESLA MODEL Y RWD</span>
           <span className="size-5 rounded-full bg-[#efefef] grid place-items-center text-ink text-[11px] font-semibold" aria-hidden="true">?</span>
           <span className="sr-only">: over de referentiewagen</span>
         </button>
@@ -48,9 +48,9 @@ export default function Result({ plan, weatherReady, onCar }) {
   );
 }
 
-/** Wind voor de lijst rechts: "ZW 18 KM/U", "WINDSTIL", of "GEEN WIND" zonder weergegevens. */
+/** Wind voor de lijst rechts: "ZW 18 KM/U", "WINDSTIL", of "WIND ONBEKEND" zonder weergegevens. */
 function windLine(wind, weatherReady) {
-  if (!weatherReady) return 'GEEN WIND';
+  if (!weatherReady) return 'WIND ONBEKEND';
   if (!wind) return 'WINDSTIL';
   return `${compass(wind.fromDeg)} ${windKmh(wind)} KM/U`;
 }

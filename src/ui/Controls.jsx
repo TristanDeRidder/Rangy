@@ -16,9 +16,9 @@ const COMPASS = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
 export const compass = (deg) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 export const windKmh = (wind) => Math.round(wind.speedMs * 3.6);
 
-/** Korte samenvatting voor de ingeklapte balk (gsm), bv. "8 °C · 110 KM/H". De wind staat bij het resultaat. */
+/** Korte samenvatting voor de ingeklapte balk (gsm), bv. "8 °C · 110 KM/U". De wind staat bij het resultaat. */
 export function summaryOf(inputs) {
-  return `${inputs.tempC} °C · ${inputs.speedKmh} KM/H`;
+  return `${inputs.tempC} °C · ${inputs.speedKmh} KM/U`;
 }
 
 /**
@@ -66,7 +66,7 @@ function Fields({ inputs, weather, setSpeedKmh, setTempC, backToToday, onHint })
           id="snelheid"
           label="SNELHEID OP DE SNELWEG"
           hint={hint('snelheid')}
-          valueLabel={`${speedKmh} KM/H`}
+          valueLabel={`${speedKmh} KM/U`}
           min={70}
           max={130}
           step={1}
@@ -74,7 +74,7 @@ function Fields({ inputs, weather, setSpeedKmh, setTempC, backToToday, onHint })
           onChange={setSpeedKmh}
           ends={['70', '130']}
         />
-        <p className={note}>ANDERE WEGEN:  SNELHEIDSLIMIET, ± {SPEED_TOLERANCE_KMH} KM/U</p>
+        <p className={note}>ANDERE WEGEN: SNELHEIDSLIMIET, ± {SPEED_TOLERANCE_KMH} KM/U</p>
       </div>
 
       <div className="flex flex-col gap-1">

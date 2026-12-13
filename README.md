@@ -95,7 +95,7 @@ De info-knop opent het overzicht, met drie groepen: Basis (hoe werkt Rangy, lade
 Factoren (snelheid, temperatuur, wind, soort weg, lading, terrein) en Over deze schatting (disclaimer en bronnen).
 Elke "?" bij een omstandigheid toont eerst een korte uitleg, met "Meer uitleg" naar het onderwerp.
 
-- **Cijfers** komen uit `scenario/explain.js` (20 °C, vlak, geen lading, geen wind, snelweg 110 km/h, telkens één factor anders)
+- **Cijfers** komen uit `scenario/explain.js` (20 °C, vlak, geen lading, geen wind, snelweg 110 km/u, telkens één factor anders)
   of uit het plan (bereik en drukste dag van de gebruiker).
 - **Video bij een "?"**: zet `video` van het onderwerp in `ui/explain/topics.jsx` op een pad in `public/`, bv. `'/videos/temperatuur.mp4'`. Kort, zonder geluid, in een lus. Bij "minder beweging" speelt ze niet vanzelf af.
 - **Waarom deze wagen?**: vul `WHY_THIS_CAR` in `ui/explain/topics.jsx` in; zolang die leeg is, staat het blok niet op de pagina.

@@ -220,7 +220,7 @@ export default function App() {
             </div>
             <div
               className={`flex flex-col items-center gap-4 min-w-0 transition-[translate] duration-350 ease-soft ${
-                view === 'overview' ? '' : full ? '-translate-x-16' : '-translate-x-[408px]'
+                view === 'overview' ? '' : full ? '-translate-x-16' : '-translate-x-102'
               }`}
             >
               {!full && (

@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { searchPlaces, exactPlace, placeOf, municipalityByNis } from '../route/municipalities.js';
 import { IconPlace } from './icons.jsx';
 
-const KNOWN = 'Rangy kent enkel Belgische gemeenten en deelgemeenten.';
+const KNOWN = 'Rangy kent alleen Belgische gemeenten en deelgemeenten.';
 
 /**
  * Gemeente of deelgemeente zoeken (combobox). Zoekt in de lijst in de app zelf: wat je typt gaat niet naar buiten.

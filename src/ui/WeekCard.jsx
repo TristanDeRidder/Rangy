@@ -81,7 +81,7 @@ function Shell({ header, title, sub, caption, legend, colors, status, charging, 
         <ul className="flex items-center gap-2.5">
           {colors.map(([color, text]) => (
             <li key={text} className="flex items-center gap-1">
-              <span className="size-2.25 rounded-[2px]" style={{ background: color }} aria-hidden="true" />
+              <span className="size-2.25 rounded-xs" style={{ background: color }} aria-hidden="true" />
               {text}
             </li>
           ))}
@@ -224,8 +224,8 @@ function ChargingWeek({ plan, onChangeCharging, grow }) {
         <span className="size-2 rounded-full shrink-0" style={{ background: plan.daily.allDaysOk ? STATUS_COLOR.haalbaar : STATUS_COLOR.marge }} aria-hidden="true" />
         <p className="text-[13.5px] short:text-[12.5px]">
           {plan.daily.allDaysOk
-            ? 'Met een thuislader: elke dag haalbaar, nooit onderweg laden.'
-            : 'Met een thuislader: niet elke dag zeker haalbaar, maar wel elke dag vol vertrekken.'}
+            ? 'Met een laadpunt thuis: elke dag haalbaar, nooit onderweg laden.'
+            : 'Met een laadpunt thuis vertrek je elke dag vol, al haal je niet elke dag alles zeker.'}
         </p>
       </div>
     ) : null;

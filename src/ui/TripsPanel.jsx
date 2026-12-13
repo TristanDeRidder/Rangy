@@ -108,7 +108,7 @@ export default function TripsPanel({ open = true, plan, trips, situation, action
         actions={actions}
       />
 
-      <p className="text-[14px] leading-5">Tik op een rit om hem aan te passen.</p>
+      <p className="text-[14px] leading-5">Kies een rit om hem aan te passen.</p>
       {/* "?" bij de mix: wat de standaardmix of jouw mix is (onderwerp "mix" in uitleg.json) */}
       <p className={`${eyebrow} flex flex-wrap items-center gap-x-1.5`}>
         <span>GRENZEN: {hasWeekly ? 'JOUW MIX' : 'STANDAARDMIX'}</span>
@@ -289,13 +289,13 @@ function Situation({ open, onToggle, situation, suggested, actions }) {
             <div className="flex items-center gap-3">
               <div className="flex-1 flex flex-col gap-0.75">
                 <p id="voorverwarmen-label" className="font-mono text-[11.5px] tracking-[0.07em]">VOORVERWARMEN AAN DE LADER</p>
-                <p className="text-[12.5px] text-muted leading-[1.35]">Scheelt in de winter, vooral bij korte ritten. Alleen met een laadpunt thuis.</p>
+                <p className="text-[12.5px] text-muted leading-[1.35]">Spaart in de winter, vooral bij korte ritten. Alleen met een laadpunt thuis.</p>
               </div>
               <Switch checked={situation.preheat} onChange={(preheat) => actions.setSituation({ preheat })} label="Voorverwarmen aan de lader" />
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <p className={label}>WANNEER LAAD JE NORMAAL?</p>
+              <p className={label}>WANNEER LAAD JE MEESTAL?</p>
               <DayChips value={situation.chargeDays} onChange={(chargeDays) => actions.setSituation({ chargeDays })} label="Laaddagen" suggested={suggested} />
               <p className="text-[12.5px] text-muted leading-[1.35]">
                 {situation.chargeDays.length
@@ -376,7 +376,7 @@ function TripEditor({ trip, flip, onToggle, hasHome, actions }) {
           value={trip.name}
           onChange={(e) => update({ name: e.target.value })}
         />
-        <button type="button" className="shrink-0" aria-expanded={true} aria-label={`${trip.name} dichtklappen`} onClick={onToggle}>
+        <button type="button" className="shrink-0" aria-expanded={true} aria-label={`${trip.name} sluiten`} onClick={onToggle}>
           <ToggleCircle open flip={flip} />
         </button>
       </div>
@@ -401,6 +401,7 @@ function TripEditor({ trip, flip, onToggle, hasHome, actions }) {
         <Stepper
           id={`passagiers-${trip.id}`}
           label="PASSAGIERS"
+          item="passagier"
           hint={`+${KG_PER_PASSENGER} KG`}
           value={trip.load.passengers}
           max={MAX_PASSENGERS}
@@ -409,6 +410,7 @@ function TripEditor({ trip, flip, onToggle, hasHome, actions }) {
         <Stepper
           id={`bagage-${trip.id}`}
           label="BAGAGE"
+          item="stuk bagage"
           hint={`+${KG_PER_BAG} KG`}
           value={trip.load.bags}
           max={MAX_BAGS}
@@ -472,7 +474,7 @@ export function DistanceField({ trip, hasHome, actions }) {
 
   return manual ? (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={`km-${trip.id}`} className={label}>AFSTAND ENKEL</label>
+      <label htmlFor={`km-${trip.id}`} className={label}>AFSTAND IN ÉÉN RICHTING</label>
       <div className="flex items-center gap-2 h-11 px-3 rounded-xl border border-ink">
         <input
           id={`km-${trip.id}`}
@@ -503,7 +505,7 @@ export function DistanceField({ trip, hasHome, actions }) {
       />
       <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] tracking-[0.04em]" role="status">
         <span className={`font-medium ${routeMsg && routeMsg !== 'Route berekenen…' ? 'text-[#bf3333]' : ''}`}>
-          {routeMsg ?? (dest && trip.segments ? `${Math.round(trip.km)} KM ENKEL · VIA DE ROUTE` : hasHome ? 'NOG GEEN BESTEMMING' : 'THUISGEMEENTE: BIJ JOUW SITUATIE')}
+          {routeMsg ?? (dest && trip.segments ? `${Math.round(trip.km)} KM IN ÉÉN RICHTING · VIA DE ROUTE` : hasHome ? 'NOG GEEN BESTEMMING' : 'Kies je thuisgemeente bij Jouw situatie')}
         </span>
         <button type="button" className={link} onClick={() => setManual(true)}>ZELF INGEVEN</button>
       </p>
@@ -522,7 +524,7 @@ export function DaysField({ trip, actions }) {
       <p className={label}>DAGEN</p>
       <DayChips value={trip.days} onChange={(days) => update({ days })} label={`Dagen van ${trip.name}`} />
       {trip.days.length === 0 ? (
-        <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT</p>
+        <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT, ER ZIJN GEEN VASTE DAGEN GEKOZEN</p>
       ) : (
         <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT GEMAAKT OP {daysText(trip.days).toUpperCase()}</p>
       )}
