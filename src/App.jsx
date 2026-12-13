@@ -120,6 +120,18 @@ export default function App() {
   const dockH = useDockHeight(dockRef, !wide && !sheetOpen);
 
   const close = useCallback(() => setView('overview'), []);
+  // gsm: Omstandigheden sluiten met Escape (walkthrough #12); een open "?", welkom of paneel gaat voor.
+  // Stond de focus in het paneel, dan gaat ze terug naar de knop (de velden worden onbereikbaar).
+  useEffect(() => {
+    if (wide || !sheetOpen || view !== 'overview' || hint || welcomeOpen) return;
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.getElementById('omstandigheden')?.contains(document.activeElement)) document.getElementById('omst-knop')?.focus();
+      setSheetOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [wide, sheetOpen, view, hint, welcomeOpen]);
   // Uitleg dicht na "Hoe rekent Rangy?" in het welkom: welkom terug openen (zelfde stap, zelfde keuzes)
   useEffect(() => {
     if (resumeWelcome && view !== 'explain') {
@@ -301,6 +313,8 @@ export default function App() {
                 </div>
               </div>
             </div>
+            {/* ernaast tikken sluit Omstandigheden (walkthrough #12); onzichtbaar, zodat de baan zichtbaar blijft */}
+            {sheetOpen && <div className="fixed inset-0" aria-hidden="true" onClick={() => setSheetOpen(false)} />}
             <div
               ref={dockRef}
               className={`fixed inset-x-0 bottom-0 mx-auto max-w-120 flex flex-col gap-3 px-5 pb-[calc(20px+env(safe-area-inset-bottom))] border rounded-t-3xl ${

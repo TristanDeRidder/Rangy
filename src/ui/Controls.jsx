@@ -107,6 +107,7 @@ function Fields({ inputs, weather, setSpeedKmh, setTempC, backToToday, onHint })
  *    Open- en dichtvegen kan via de greep en de kop (dragHandlers, zie useSheetDrag).
  *    Animatie 4: de balk groeit uit tot het paneel (350 ms): de rand van de balk vervaagt, het paneel komt op
  *    zijn plaats, de velden schuiven binnen, "SLUITEN" verschijnt en het pijltje draait.
+ *    Sluiten kan ook met Escape of door ernaast te tikken (zie App).
  *  - variant "panel" (laptop): altijd open.
  * @param {{ variant: 'sheet'|'panel', open?: boolean, onToggle?: Function, inputs: object, weather: object }} props
  */
@@ -137,8 +138,11 @@ export default function Controls({ variant, open, onToggle, dragHandlers, inputs
           className={`flex justify-between items-center gap-3 w-full text-left border rounded-2xl transition-[background-color,border-color,padding] duration-350 ease-soft ${
             open ? 'bg-transparent border-transparent p-0' : `${card} py-3 pr-3 pl-4`
           }`}
+          id="omst-knop"
           aria-expanded={open}
           aria-controls="omstandigheden"
+          // naam volgens de toestand (walkthrough #12): het verborgen "SLUITEN" telt niet mee
+          aria-label={open ? 'Omstandigheden sluiten' : `Omstandigheden openen, ${summary}`}
           onClick={onToggle}
         >
           <span className="flex flex-col gap-1 text-[12px] min-w-0">
