@@ -60,17 +60,20 @@ export default function RoadSceneSVG({ plan, play = true }) {
   const placed = [];
   // een label blijft binnen de tekening: anders raakt een verre rit de zin boven de baan (testronde #9).
   // Is er boven de paal geen plaats meer, dan hangt het label lager, met de paal naar beneden.
-  const minTop = tagH + 2;
-  const free = (side, top) =>
-    !(side === 'right' && top - tagH < labelZone[1] && top > labelZone[0]) &&
-    placed.every((p) => p.side !== side || top <= p.top - tagH || top - tagH >= p.top);
+  // een label met "VERDER DAN DE BAAN" is een regel hoger (± 0,22 × de labelhoogte)
+  const heightOf = (marker) => tagH * (marker.beyond ? 1.22 : 1);
+  const free = (side, top, h = tagH) =>
+    !(side === 'right' && top - h < labelZone[1] && top > labelZone[0]) &&
+    placed.every((p) => p.side !== side || top <= p.top - p.h || top - h >= p.top);
   const marks = markers.map((marker, i) => {
     const layout = tagLayout(i);
     const other = layout.side === 'left' ? 'right' : 'left';
     const y = yOf(marker.t);
+    const h = heightOf(marker);
+    const minTop = h + 2;
     const s = Math.max(5, (12 * hwOf(y)) / HW_BOTTOM);
     const top = Math.max(minTop, y - POLE * layout.pole - s / 2);
-    const below = labelZone[1] + tagH;
+    const below = labelZone[1] + h;
     const options = [
       { side: layout.side, top },
       { side: other, top },
@@ -79,21 +82,21 @@ export default function RoadSceneSVG({ plan, play = true }) {
     // niets vrij (kleine baan, bv. iPhone SE): de dichtstbijzijnde vrije hoogte, net boven of onder een ander label
     const nearest = () => {
       const tops = [layout.side, other].flatMap((side) =>
-        placed.filter((p) => p.side === side).flatMap((p) => [p.top - tagH, p.top + tagH]).map((t) => ({ side, top: t })),
+        placed.filter((p) => p.side === side).flatMap((p) => [p.top - p.h, p.top + h]).map((t) => ({ side, top: t })),
       );
       return tops
-        .filter((o) => o.top >= minTop && o.top <= Math.max(y - s, minTop) && free(o.side, o.top))
+        .filter((o) => o.top >= minTop && o.top <= Math.max(y - s, minTop) && free(o.side, o.top, h))
         .sort((a, b) => Math.abs(a.top - top) - Math.abs(b.top - top))[0];
     };
-    const pick = options.find((o) => free(o.side, o.top)) ?? nearest() ?? options[0];
-    placed.push(pick);
+    const pick = options.find((o) => free(o.side, o.top, h)) ?? nearest() ?? options[0];
+    placed.push({ ...pick, h });
     const x = xAt(pick.side === 'left' ? -0.45 : 0.45, y);
     return { marker, side: pick.side, x, y, s, top: pick.top };
   });
 
   const label = `Baan met zeker bereik tot ${r10(rangeKm.safe)} km, met 10 % reserve, en mogelijk bereik tot ${r10(
     rangeKm.high,
-  )} km.${marks.map(({ marker }) => ` ${marker.name} ${Math.round(marker.distanceKm)} km: ${STATUS_LABEL[marker.status]}.`).join('')}`;
+  )} km.${marks.map(({ marker }) => ` ${marker.name} ${Math.round(marker.distanceKm)} km${marker.beyond ? ', verder dan de baan' : ''}: ${STATUS_LABEL[marker.status]}.`).join('')}`;
 
   return (
     <div ref={boxRef} className={sceneBox}>

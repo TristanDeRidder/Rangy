@@ -310,7 +310,8 @@ export function buildPlan(input) {
     weekKm,
     occasional: occ,
     tripStats,
-    markers: markers.map((m) => ({ ...m, t: toT(m.distanceKm, maxKm) })),
+    // beyond: de rit ligt verder dan het einde van de baan (de schaal stopt op 1,5 × het mogelijke bereik, testronde #12)
+    markers: markers.map((m) => ({ ...m, t: toT(m.distanceKm, maxKm), beyond: m.distanceKm > maxKm })),
     charging: situation.charging,
     daily,
     week,
