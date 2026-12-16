@@ -10,7 +10,7 @@ export {};
 
 /**
  * @typedef {{ kom: number, expres: number, snel: number }} RoadMix  aandeel per soort weg, som = 1
- * @typedef {'ja' | 'nee' | 'onbekend'} Charging  thuis of op het werk laden
+ * @typedef {'ja' | 'nee' | 'onbekend'} Charging  thuis een laadpunt; 'onbekend' = nog niet gekozen (rekent zonder thuislader)
  *
  * @typedef {Object} Trip
  * @property {string} id
@@ -39,7 +39,7 @@ export {};
  * @typedef {Object} Plan
  * @property {Trip[]} trips
  * @property {RoadMix} mix                  eigen mix over de week (het grote getal)
- * @property {{ low:number, high:number, mid:number, safe:number }} rangeKm  safe = zeker min 10 % reserve
+ * @property {{ low:number, high:number, mid:number, safe:number }} rangeKm  safe = zeker (met 10 % reserve), high = mogelijk, mid = midden van beide; low alleen intern
  * @property {{ safe:number, low:number, high:number }} rangeT
  * @property {number} maxKm
  * @property {{ day:number, label:string, km:number, trips:string[], share:Share, status:TripStatus|null }[]} days

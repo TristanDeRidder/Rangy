@@ -3,14 +3,15 @@
  * Pure functies: zelfde invoer = zelfde uitvoer.
  *
  *  - bereik met je eigen mix van wegen (het grote getal)
- *  - per dag: afstand, batterijverbruik, status; de drukste dag
+ *  - per dag: afstand, batterijverbruik, status; de zwaarste dag (meeste batterijverbruik, niet per se de meeste km)
  *  - per week zonder dagelijks laden: batterijniveau per dag en laadmomenten
  *  - ritten die af en toe terugkomen: status per rit
+ *  - ritten zonder afstand ("nog in te vullen") tellen nergens mee; ze staan apart in `todo` (walkthrough #3)
  */
 import { mixRange, batteryShare, routeShare, shareStatus, weightedMix, RESERVE } from './roads.js';
 import { WIND_ENABLED, normalizeWind } from './wind.js';
 import { WARMUP_ENABLED, warmupShare } from './warmup.js';
-import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly } from './trips.js';
+import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly, isComplete, mixOf } from './trips.js';
 import { extraKgOf } from './vehicle.js';
 import { scaleMaxKm, toT } from '../scene/shared/projection.js';
 
@@ -26,6 +27,17 @@ const cond = (inputs, t) => ({
   wind: inputs.wind ?? null,
 });
 
+/**
+ * Bereik voor de vergelijking met de eigen inschatting (Conclusie): die vraag ging over "vandaag", dus altijd met de
+ * temperatuur en de wind van vandaag en 110 km/u, ook als de gebruiker zelf iets instelde (testronde 13 december, #6).
+ * Zelfde mix als het grote getal.
+ * @param {object} plan  uit buildPlan
+ * @param {number} todayC  temperatuur van vandaag (zonder weer: de ingestelde)
+ */
+export function rangeToday(plan, todayC) {
+  return mixRange(plan.mix, cond({ ...plan.inputs, tempC: todayC, speedKmh: 110 }));
+}
+
 /** Terugrit: zelfde stukken in omgekeerde volgorde en richting. */
 const returnLeg = (segments) =>
   [...segments].reverse().map((g) => ({ ...g, bearingDeg: g.bearingDeg == null ? null : (g.bearingDeg + 180) % 360 }));
@@ -34,7 +46,7 @@ const returnLeg = (segments) =>
 function drivingShare(t, inputs) {
   const c = cond(inputs, t);
   if (t.segments?.length) return routeShare(t.roundTrip ? [...t.segments, ...returnLeg(t.segments)] : t.segments, c);
-  return batteryShare(tripDistance(t), t.mix, c);
+  return batteryShare(tripDistance(t), mixOf(t), c);
 }
 
 /**
@@ -64,7 +76,8 @@ export function dayTotals(trips, inputs) {
     return {
       day,
       label,
-      km: ts.reduce((s, t) => s + tripDistance(t), 0),
+      // km zoals Mijn ritten ze toont: eerst de afstand enkel afronden, dan verdubbelen (55 km enkel = 110 km, niet 109; testronde #15)
+      km: ts.reduce((s, t) => s + Math.round(t.km) * (t.roundTrip ? 2 : 1), 0),
       trips: ts.map((t) => t.id),
       share,
       status: ts.length ? shareStatus(share) : null,
@@ -205,7 +218,10 @@ export function simulateWeek(trips, inputs, chargeDays = []) {
  * situation.chargeDays: eigen laaddagen zonder thuislader (zie simulateWeek)
  */
 export function buildPlan(input) {
-  const trips = (input.trips ?? []).map(normalizeTrip);
+  const allTrips = (input.trips ?? []).map(normalizeTrip);
+  // alleen ingevulde ritten tellen mee voor het bereik, de baan, de week en de Conclusie
+  const trips = allTrips.filter(isComplete);
+  const todo = allTrips.filter((t) => !isComplete(t)).map((t) => ({ id: t.id, name: t.name }));
   const situation = normalizeSituation(input.situation);
   // wind en opwarmen: alleen als de schakelaar aan staat (WIND_ENABLED / WARMUP_ENABLED, of per oproep)
   const useWind = input.useWind ?? WIND_ENABLED;
@@ -222,7 +238,7 @@ export function buildPlan(input) {
   const occasional = trips.filter((t) => !isWeekly(t));
 
   // het grote getal: bereik met je eigen mix, gewogen naar je km per week (zonder lading)
-  const mix = weightedMix(weekly.map((t) => ({ km: tripDistance(t) * t.days.length, mix: t.mix }))) ?? DEFAULT_MIX;
+  const mix = weightedMix(weekly.map((t) => ({ km: tripDistance(t) * t.days.length, mix: mixOf(t) }))) ?? DEFAULT_MIX;
   const range = mixRange(mix, cond(inputs));
 
   const days = dayTotals(trips, inputs);
@@ -243,13 +259,13 @@ export function buildPlan(input) {
 
   // per rit (vast of af en toe): één keer de rit, voor de lijst in Mijn ritten
   const tripStats = Object.fromEntries(
-    trips.map((t) => {
+    allTrips.map((t) => {
       const share = tripShare(t, inputs);
       return [t.id, { distanceKm: tripDistance(t), share, status: shareStatus(share) }];
     }),
   );
 
-  // dagelijks laden (thuis of op het werk): elke dag begint vol
+  // dagelijks laden (laadpunt thuis): elke dag begint vol
   const daily = {
     allDaysOk: days.every((d) => !d.status || d.status === 'haalbaar'),
   };
@@ -263,7 +279,7 @@ export function buildPlan(input) {
       ? [
           {
             id: 'drukste-dag',
-            name: `Drukste dag · ${busiest.label}`,
+            name: `Zwaarste dag · ${busiest.label}`,
             distanceKm: busiest.km,
             status: busiest.status,
             share: busiest.share,
@@ -280,6 +296,7 @@ export function buildPlan(input) {
   return {
     inputs: { ...inputs, situation },
     trips,
+    todo,
     mix,
     rangeKm: range,
     rangeT: {
@@ -293,7 +310,8 @@ export function buildPlan(input) {
     weekKm,
     occasional: occ,
     tripStats,
-    markers: markers.map((m) => ({ ...m, t: toT(m.distanceKm, maxKm) })),
+    // beyond: de rit ligt verder dan het einde van de baan (de schaal stopt op 1,5 × het mogelijke bereik, testronde #12)
+    markers: markers.map((m) => ({ ...m, t: toT(m.distanceKm, maxKm), beyond: m.distanceKm > maxKm })),
     charging: situation.charging,
     daily,
     week,

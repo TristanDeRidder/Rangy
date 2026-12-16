@@ -18,7 +18,8 @@ export async function fetchWeather({ lat, lon }, signal) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
 
-  const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4) });
+  // afgerond op 2 decimalen (± 1 km): genoeg voor het weer, en niet preciezer dan nodig
+  const params = new URLSearchParams({ lat: lat.toFixed(2), lon: lon.toFixed(2) });
   let res;
   try {
     res = await fetch(`${ENDPOINT}?${params}`, { signal });
@@ -65,7 +66,7 @@ function normalize(raw) {
     maxC: round(raw.max_temp),
     humidity: round(raw.humidity),
     cloudPct: round(raw.cloud_pct),
-    windKmh: typeof raw.wind_speed === 'number' ? Math.round(raw.wind_speed * 3.6) : null, // m/s → km/h
+    windKmh: typeof raw.wind_speed === 'number' ? Math.round(raw.wind_speed * 3.6) : null, // m/s → km/u
     windMs: typeof raw.wind_speed === 'number' ? raw.wind_speed : null,
     windDeg: typeof raw.wind_degrees === 'number' ? raw.wind_degrees : null,
     description: raw.weather_description ?? '',

@@ -148,12 +148,19 @@ export function mixEnergy(mix, cond) {
   return { worst: withKm(worst), best: withKm(best) };
 }
 
-/** Bereik (km) voor een mix: zeker (laagste), mogelijk (hoogste), en zeker met reserve. */
+/**
+ * Bereik (km) voor een mix. In de interface bestaan maar twee grenzen (walkthrough #1):
+ *  - safe: zeker bereik, minst zuinige variant met nog 10 % in de batterij ("zeker")
+ *  - high: zuinigste variant tot een lege batterij ("mogelijk")
+ *  - mid: midden van zeker en mogelijk (het grote getal)
+ *  - low: minst zuinige variant tot een lege batterij; alleen intern (en in de Uitleg bij "tot een lege batterij")
+ */
 export function mixRange(mix, cond) {
   const { worst, best } = mixEnergy(mix, cond);
   const low = worst.capWh / worst.wh;
   const high = best.capWh / best.wh;
-  return { low, high, mid: (low + high) / 2, safe: low * (1 - RESERVE) };
+  const safe = low * (1 - RESERVE);
+  return { low, high, safe, mid: (safe + high) / 2 };
 }
 
 /**

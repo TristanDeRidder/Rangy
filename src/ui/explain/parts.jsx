@@ -9,7 +9,7 @@ import { Fragment } from 'react';
 import { COLORS } from '../../scene/shared/theme.js';
 import { eyebrow, mono } from '../cls.js';
 import { BARS, SOURCES } from './topics.js';
-import { fill, lookup, span } from './context.js';
+import { fill, lookup, reach, zeker } from './context.js';
 
 /** Kleuren die de JSON bij naam gebruikt. */
 const COLOR = { reach: COLORS.reach, margin: COLORS.margin, charge: COLORS.charge, grey: '#9A9A9A' };
@@ -122,7 +122,7 @@ function cellsOf(segments) {
 
 /**
  * Balken zoals bij Temperatuur: blokjes van 10 km, het bereik in groot rechts.
- * Een rij met `band` (pad naar { low, high }) wordt groen tot het zekere bereik en geel tot het mogelijke;
+ * Een rij met `band` (pad naar { low, high } uit het model) wordt groen tot zeker (met 10 % reserve) en geel tot mogelijk;
  * een rij met `segments` krijgt de stukken zoals opgegeven. Alle rijen in een blok hebben dezelfde schaal
  * (`max`: een pad naar een gedeelde schaal over meerdere blokken).
  */
@@ -132,10 +132,10 @@ function Bars({ rows, legend, caption: cap, max, ctx }) {
       const band = lookup(ctx, r.band);
       return {
         label: r.label,
-        value: span(band),
+        value: reach(band),
         segments: [
-          { color: 'reach', km: band.low },
-          { color: 'margin', km: band.high - band.low },
+          { color: 'reach', km: zeker(band) },
+          { color: 'margin', km: band.high - zeker(band) },
         ],
       };
     }
@@ -204,7 +204,7 @@ function Sources({ ctx }) {
 
 /**
  * Zet de blokken van een onderwerp (uitleg.json) om naar bouwstenen.
- * Een blok met `if` verschijnt alleen als die waarde in de context bestaat (bv. "busy": er is een drukste dag).
+ * Een blok met `if` verschijnt alleen als die waarde in de context bestaat (bv. "busy": er is een zwaarste dag).
  * @param {{ blocks: object[], ctx: object }} props
  */
 export function Blocks({ blocks, ctx }) {

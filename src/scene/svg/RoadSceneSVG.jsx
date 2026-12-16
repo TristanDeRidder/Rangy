@@ -12,9 +12,9 @@ const HOR = 30; // horizon
 const BOT = 340; // onderrand van de baan
 const CX = W / 2;
 const HW_BOTTOM = 110; // halve breedte van de baan vooraan
-const HW_TOP = 5; // halve breedte aan de horizon
+const HW_TOP = 14; // halve breedte aan de horizon: breder dan vroeger (5), alsof je meer van bovenaf kijkt
 const POLE = 34; // basislengte van een paal
-const TAG_H = 52; // hoogte van een label in tekeningeenheden (bij de ontwerpbreedte)
+const TAG_H = 58; // hoogte van een label in tekeningeenheden (bij de ontwerpbreedte), nagemeten in de browser
 
 const yOf = (t) => HOR + (BOT - HOR) * perspectiveY(t);
 const hwOf = (y) => HW_TOP + ((HW_BOTTOM - HW_TOP) * (y - HOR)) / (BOT - HOR);
@@ -22,62 +22,86 @@ const xAt = (f, y) => CX + f * hwOf(y);
 const quad = (y1, y2) =>
   `${xAt(-1, y1)},${y1} ${xAt(1, y1)},${y1} ${xAt(1, y2)},${y2} ${xAt(-1, y2)},${y2}`;
 const pct = (v, total) => `${(v / total) * 100}%`;
+const r10 = (km) => Math.round(km / 10) * 10;
 
 /**
- * SVG-weergave van de baan: zeker bereik (groen, met raster), reserve van 10 % (gearceerd),
- * marge (geel) en markeringen voor de drukste dag en de ritten die af en toe terugkomen.
+ * SVG-weergave van de baan: zeker bereik (groen, met raster, met 10 % reserve inbegrepen), van zeker tot
+ * mogelijk (geel) en markeringen voor de zwaarste dag en de ritten die af en toe terugkomen.
+ * Overal dezelfde twee grenzen: zeker = rangeKm.safe, mogelijk = rangeKm.high (walkthrough #1).
  * De labels staan als HTML erboven (Tag).
  * Eerste beeld: de baan rolt uit vanaf de auto naar voren (useRoadReveal), zodra `play` waar is.
  * @param {{ plan: import('../../scenario/types.js').Plan, play?: boolean }} props
  */
 export default function RoadSceneSVG({ plan, play = true }) {
   const { rangeKm, rangeT, markers } = plan;
-  const [boxRef, k] = useLabelScale();
+  const [boxRef, k, textScale] = useLabelScale();
   const clipId = `baan-${useId().replace(/:/g, '')}`;
   const [revealRef, shownAtStart] = useRoadReveal(play);
-  const ySafe = yOf(rangeT.safe ?? rangeT.low);
-  const yLow = yOf(rangeT.low);
+  const ySafe = yOf(rangeT.safe);
   const yHigh = yOf(rangeT.high);
-  const yReserve = (ySafe + yLow) / 2;
 
   const cross = [];
-  for (let t = 0; t <= (rangeT.safe ?? rangeT.low); t += 0.05) cross.push(yOf(t));
+  for (let t = 0; t <= rangeT.safe; t += 0.05) cross.push(yOf(t));
   const along = [-1, -2 / 3, -1 / 3, 0, 1 / 3, 2 / 3, 1];
 
-  // Een label links mag niet over de bereiklabels (links van de baan) vallen.
+  // Een label rechts mag niet over de bereiklabels (rechts van de baan) vallen.
   // k: hoe groot de labels zijn tegenover de tekening (1 = zoals in Figma). Groter op gsm (baan kleiner, labels niet)
   // en op een kleine baan (minimum lettergrootte).
   const tagH = TAG_H * k;
-  const yHighLabel = Math.min(yHigh, yLow - 14 * k); // bovenste bereiklabel, opgeschoven als het te dicht bij het onderste staat
-  const labelZone = [yHighLabel - 10 * k, yLow + 12 * k];
+  const yHighLabel = Math.min(yHigh, ySafe - 14 * k); // bovenste bereiklabel, opgeschoven als het te dicht bij het onderste staat
+  const labelZone = [yHighLabel - 10 * k, ySafe + 16 * k]; // met wat lucht onder het onderste label
+  const safeText = `${r10(rangeKm.safe)} KM`;
+  const highText = `${r10(rangeKm.high)} KM`;
+  // hulplijn van de rand van de baan tot het begin van het label (labels: ± 0,6 em per teken, rechts 8 px)
+  const lineTo = (text) => W - (8 + text.length * 7.3 * textScale + 4);
+  // Plaats per label: eerst de eigen kant, dan de andere kant, dan onder de bereiklabels (kortere paal).
+  // Een label rechts mag niet over de bereiklabels vallen, en geen label over een ander label aan dezelfde kant.
+  // Het label hangt boven zijn paal: het beslaat [top - tagH, top].
+  const placed = [];
+  // een label blijft binnen de tekening: anders raakt een verre rit de zin boven de baan (testronde #9).
+  // Is er boven de paal geen plaats meer, dan hangt het label lager, met de paal naar beneden.
+  // een label met "VERDER DAN DE BAAN" is een regel hoger (± 0,22 × de labelhoogte)
+  const heightOf = (marker) => tagH * (marker.beyond ? 1.22 : 1);
+  const free = (side, top, h = tagH) =>
+    !(side === 'right' && top - h < labelZone[1] && top > labelZone[0]) &&
+    placed.every((p) => p.side !== side || top <= p.top - p.h || top - h >= p.top);
   const marks = markers.map((marker, i) => {
     const layout = tagLayout(i);
+    const other = layout.side === 'left' ? 'right' : 'left';
     const y = yOf(marker.t);
+    const h = heightOf(marker);
+    const minTop = h + 2;
     const s = Math.max(5, (12 * hwOf(y)) / HW_BOTTOM);
-    let top = Math.max(14, y - POLE * layout.pole - s / 2);
-    let side = layout.side;
-    if (side === 'left' && top - tagH < labelZone[1] && top > labelZone[0]) {
-      // eerst proberen: label onder de bereiklabels (kortere paal), anders naar rechts
-      const below = labelZone[1] + tagH;
-      if (below <= y - s) top = below;
-      else side = 'right';
-    }
-    const x = xAt(side === 'left' ? -0.45 : 0.45, y);
-    return { marker, side, x, y, s, top };
+    const top = Math.max(minTop, y - POLE * layout.pole - s / 2);
+    const below = labelZone[1] + h;
+    const options = [
+      { side: layout.side, top },
+      { side: other, top },
+      ...(below <= y - s ? [{ side: layout.side, top: below }, { side: other, top: below }] : []),
+    ];
+    // niets vrij (kleine baan, bv. iPhone SE): de dichtstbijzijnde vrije hoogte, net boven of onder een ander label
+    const nearest = () => {
+      const tops = [layout.side, other].flatMap((side) =>
+        placed.filter((p) => p.side === side).flatMap((p) => [p.top - p.h, p.top + h]).map((t) => ({ side, top: t })),
+      );
+      return tops
+        .filter((o) => o.top >= minTop && o.top <= Math.max(y - s, minTop) && free(o.side, o.top, h))
+        .sort((a, b) => Math.abs(a.top - top) - Math.abs(b.top - top))[0];
+    };
+    const pick = options.find((o) => free(o.side, o.top, h)) ?? nearest() ?? options[0];
+    placed.push({ ...pick, h });
+    const x = xAt(pick.side === 'left' ? -0.45 : 0.45, y);
+    return { marker, side: pick.side, x, y, s, top: pick.top };
   });
 
-  const label = `Baan met bereik tot ${Math.round(rangeKm.low)} km zeker, ${Math.round(rangeKm.safe)} km met 10 % reserve en tot ${Math.round(
+  const label = `Baan met zeker bereik tot ${r10(rangeKm.safe)} km, met 10 % reserve, en mogelijk bereik tot ${r10(
     rangeKm.high,
-  )} km mogelijk.${marks.map(({ marker }) => ` ${marker.name} ${Math.round(marker.distanceKm)} km: ${STATUS_LABEL[marker.status]}.`).join('')}`;
+  )} km.${marks.map(({ marker }) => ` ${marker.name} ${Math.round(marker.distanceKm)} km${marker.beyond ? ', verder dan de baan' : ''}: ${STATUS_LABEL[marker.status]}.`).join('')}`;
 
   return (
     <div ref={boxRef} className={sceneBox}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
         <defs>
-          <pattern id="reserve-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="5" height="5" fill={COLORS.reach} fillOpacity="0.3" />
-            <line x1="0" y1="0" x2="0" y2="5" stroke={COLORS.reach} strokeWidth="2.4" />
-          </pattern>
           {/* onthulling: de rechthoek groeit van onder de auto naar de horizon (zie useRoadReveal) */}
           <clipPath id={clipId}>
             <rect ref={revealRef} x="0" width={W} y={shownAtStart ? 0 : BOT} height={shownAtStart ? H : H - BOT} />
@@ -92,7 +116,7 @@ export default function RoadSceneSVG({ plan, play = true }) {
             <line x1={xAt(0.95, BOT)} y1={BOT} x2={xAt(0.95, HOR)} y2={HOR} />
           </g>
 
-          {/* Zeker bereik met raster, tot de reserve */}
+          {/* Zeker bereik met raster (de 10 % reserve zit erin) */}
           <polygon points={quad(BOT, ySafe)} fill={COLORS.reach} fillOpacity="0.3" />
           <g stroke={COLORS.reach} strokeOpacity="0.9" strokeWidth="1">
             {along.map((f) => (
@@ -103,19 +127,22 @@ export default function RoadSceneSVG({ plan, play = true }) {
             ))}
           </g>
 
-          {/* Reserve van 10 %: gearceerd tussen "zeker met reserve" en "zeker" */}
-          <polygon points={quad(ySafe, yLow)} fill="url(#reserve-hatch)" />
-          <line x1={xAt(-1, yLow)} y1={yLow} x2={xAt(1, yLow)} y2={yLow} stroke={COLORS.reach} strokeWidth="2" />
+          <line x1={xAt(-1, ySafe)} y1={ySafe} x2={xAt(1, ySafe)} y2={ySafe} stroke={COLORS.reach} strokeWidth="2" />
 
-          {/* Marge */}
-          <polygon points={quad(yLow, yHigh)} fill={COLORS.margin} fillOpacity="0.55" />
+          {/* Van zeker tot mogelijk */}
+          <polygon points={quad(ySafe, yHigh)} fill={COLORS.margin} fillOpacity="0.55" />
         </g>
 
-        {/* Hulplijnen zeker / mogelijk naar links, reserve naar rechts */}
+        {/* Hulplijnen van de labels zeker / mogelijk naar de baan (weg als er geen plaats is) */}
         <g stroke={COLORS.ink} strokeDasharray="3 3">
-          <line x1="60" y1={yLow} x2={xAt(-1, yLow) - 2} y2={yLow} />
-          <line x1="60" y1={yHigh} x2={xAt(-1, yHigh) - 2} y2={yHigh} />
-          <line x1={xAt(1, yReserve) + 2} y1={yReserve} x2={xAt(1, yReserve) + 40} y2={yReserve} />
+          {[
+            [safeText, ySafe, ySafe],
+            [highText, yHighLabel, yHigh],
+          ].map(([text, yLabel, yEdge]) => {
+            const x1 = xAt(1, yEdge) + 2;
+            const x2 = lineTo(text);
+            return x2 - x1 > 6 && <line key={text} x1={x1} y1={yEdge} x2={x2} y2={yLabel} />;
+          })}
         </g>
 
         {/* Markeringen op de baan en palen */}
@@ -129,16 +156,10 @@ export default function RoadSceneSVG({ plan, play = true }) {
         <Car />
       </svg>
 
-      {/* HTML-laag: bereiklabels, reserve en markeringen */}
-      <div className={sceneOverlay}>
-        <span className={rangeLabel} style={{ top: pct(yHighLabel, H) }}>{Math.round(rangeKm.high / 10) * 10} KM</span>
-        <span className={rangeLabel} style={{ top: pct(yLow, H) }}>{Math.round(rangeKm.low / 10) * 10} KM</span>
-        <span
-          className="absolute -translate-y-1/2 font-mono text-[0.83em] text-muted tracking-[0.06em] whitespace-nowrap"
-          style={{ top: pct(yReserve, H), left: pct(xAt(1, yReserve) + 44, W) }}
-        >
-          RESERVE 10 %
-        </span>
+      {/* HTML-laag: bereiklabels en markeringen (voor de schermlezer staat alles in het aria-label van de svg) */}
+      <div className={sceneOverlay} aria-hidden="true">
+        <span className={rangeLabel} style={{ top: pct(yHighLabel, H) }}>{highText}</span>
+        <span className={rangeLabel} style={{ top: pct(ySafe, H) }}>{safeText}</span>
         {marks.map(({ marker, side, x, top }) => (
           <Tag key={marker.id} marker={marker} side={side} x={pct(x, W)} y={pct(top, H)} />
         ))}
@@ -205,11 +226,12 @@ function useRoadReveal(play) {
 /**
  * Verhouding tussen de werkelijke lettergrootte van de labels en die bij de ontwerpverhouding (12 px op 393).
  * Gemeten op de overlay; volgt de grootte van de baan (ResizeObserver).
- * @returns {[React.RefObject<HTMLDivElement>, number]}
+ * k: nooit onder 1 (voor de plaatsing van de labels); text: de echte verhouding (voor de breedte van een label).
+ * @returns {[React.RefObject<HTMLDivElement>, number, number]}
  */
 function useLabelScale() {
   const ref = useRef(null);
-  const [k, setK] = useState(1);
+  const [scale, setScale] = useState({ k: 1, text: 1 });
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box || typeof ResizeObserver === 'undefined') return undefined;
@@ -218,14 +240,17 @@ function useLabelScale() {
       const overlay = box.lastElementChild;
       const font = overlay ? parseFloat(getComputedStyle(overlay).fontSize) : 0;
       // nooit onder 1: op een grote baan (laptop) blijft de plaatsing zoals in Figma
-      if (w > 0 && font > 0) setK(Math.max(1, Math.round((font / ((w * 12) / W)) * 100) / 100));
+      if (w > 0 && font > 0) {
+        const text = Math.round((font / ((w * 12) / W)) * 100) / 100;
+        setScale((s) => (s.text === text ? s : { k: Math.max(1, text), text }));
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(box);
     return () => ro.disconnect();
   }, []);
-  return [ref, k];
+  return [ref, scale.k, scale.text];
 }
 
 function Car() {

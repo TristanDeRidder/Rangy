@@ -8,7 +8,7 @@
   "bars": {
     "legend": [
       { "color": "reach", "label": "ZEKER" },
-      { "color": "margin", "label": "MARGE" }
+      { "color": "margin", "label": "MOGELIJK" }
     ],
     "scale": "1 BLOKJE = 10 KM"
   },
@@ -19,33 +19,34 @@
       "title": "Hoe werkt Rangy?",
       "sub": "Zeker en mogelijk bereik, de baan en je week",
       "blocks": [
-        { "type": "lead", "text": "Rangy berekent hoe ver de referentiewagen komt met jouw ritten, de omstandigheden van vandaag, en zet je ritten langs de baan." },
+        { "type": "lead", "text": "Rangy berekent hoe ver de referentiewagen komt met jouw ritten, het weer van vandaag of de temperatuur die je kiest, en zet je ritten langs de baan." },
         { "type": "h", "text": "EEN BEREIK, GEEN GETAL" },
-        { "type": "p", "text": "Met de huidige keuzes kom je tussen {range.low} en {range.high} km ver; het grote getal ligt in het midden. De studies en metingen verschillen, onder meer in hoe zuinig de verwarming werkt. Rangy rekent daarom met twee varianten en toont wat ertussen ligt." },
+        { "type": "p", "text": "Met de huidige keuzes kom je zeker {range.safe} km ver en mogelijk {range.high} km; het grote getal ligt in het midden. De studies en metingen verschillen, onder meer in hoe zuinig de verwarming werkt. Rangy rekent daarom met twee schattingen, een zuinige en een minder zuinige, en toont wat ertussen ligt." },
         { "type": "p", "text": "Het bereik geldt voor jouw mix van wegen: de soorten weg van je vaste ritten, gewogen naar hoeveel kilometer je er per week op rijdt. Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg." },
         { "type": "h", "text": "DE BAAN" },
         {
           "type": "items",
           "items": [
-            { "color": "reach", "label": "ZEKER BEREIK · {range.safe} KM", "text": "Zo ver kom je volgens beide varianten, met nog {res} % in de batterij bij aankomst." },
-            { "label": "RESERVE {res} %", "text": "Het gearceerde stuk. Die laatste {res} % houdt Rangy achter de hand, bijvoorbeeld voor een omweg of een file." },
-            { "color": "margin", "label": "MOGELIJK BEREIK · {range.high} KM", "text": "Zo ver kom je volgens de zuinigste variant, tot de batterij leeg is." }
+            { "color": "reach", "label": "ZEKER BEREIK · {range.safe} KM", "text": "Zo ver kom je volgens beide schattingen, met nog {res} % in de batterij bij aankomst. Die laatste {res} % houdt Rangy achter de hand, bijvoorbeeld voor een omweg of een file." },
+            { "color": "margin", "label": "MOGELIJK BEREIK · {range.high} KM", "text": "Zo ver kom je volgens de zuinige schatting, tot de batterij leeg is." }
           ]
         },
         { "type": "h", "text": "DE MARKERINGEN" },
-        { "type": "p", "text": "Op de baan staan je drukste dag (alle vaste ritten van die dag samen) en de ritten die af en toe terugkomen. Elke rit rekent met zijn eigen wegen en lading." },
-        { "type": "p", "if": "busy", "text": "Je drukste dag telt nu {busy.km} km en vraagt tot {busy.pct} % van een volle batterij." },
+        { "type": "p", "text": "Op de baan staan je zwaarste dag en de ritten die af en toe terugkomen. Elke rit rekent met zijn eigen wegen en lading." },
+        { "type": "p", "text": "De zwaarste dag is de dag die het meeste van je batterij vraagt: alle vaste ritten van die dag samen, met hun eigen wegen, lading en koude starts. Dat is niet altijd de dag met de meeste kilometers: veel korte ritten in de kou of in de stad kunnen meer vragen dan één langere rit op de snelweg." },
+        { "type": "p", "if": "busy", "text": "Je zwaarste dag telt nu {busy.km} km en vraagt tot {busy.pct} % van een volle batterij." },
         {
           "type": "items",
           "items": [
             { "color": "reach", "label": "{label.haalbaar}", "text": "Binnen het zekere bereik: je komt aan met minstens {res} % in de batterij." },
-            { "color": "margin", "label": "{label.marge}", "text": "Binnen het mogelijke bereik, maar niet zeker met {res} % reserve: het hangt af van de wagen en hoe je rijdt." },
+            { "color": "margin", "label": "{label.marge}", "text": "Binnen het mogelijke bereik, maar niet zeker met {res} % reserve: het hangt af van het weer en hoe je rijdt." },
             { "color": "charge", "label": "{label.laadstop}", "text": "Langer dan het mogelijke bereik: je moet onderweg laden." }
           ]
         },
+        { "type": "note", "text": "Rangy rekent heen en terug zonder te laden op je bestemming: eigen aanname. Laad je daar wel, dan kom je verder." },
         { "type": "h", "text": "JE WEEK" },
-        { "type": "p", "text": "Bij Week zie je wat je ritten over een hele week betekenen. Laad je thuis of op het werk, dan begint elke dag vol en zie je per dag hoeveel van de batterij je gebruikt. Laad je niet thuis, dan zie je hoe vol de batterij elke dag nog is en op welke dagen je laadt." },
-        { "type": "note", "text": "De week rekent met de minst zuinige variant, zodat je niet tekortkomt. Meer bij Laden en voorverwarmen." }
+        { "type": "p", "text": "Bij Week zie je wat je ritten over een hele week betekenen. Heb je thuis een laadpunt, dan begint elke dag vol en zie je per dag hoeveel van de batterij je gebruikt. Zonder laadpunt thuis zie je hoe vol de batterij elke dag nog is en op welke dagen je laadt, bv. op het werk of aan een snellader." },
+        { "type": "note", "text": "De week rekent met de minder zuinige schatting, zodat je niet tekortkomt. Meer bij Laden en voorverwarmen." }
       ]
     },
     {
@@ -53,27 +54,27 @@
       "group": "basis",
       "title": "Laden en voorverwarmen",
       "sub": "Laaddagen, koude start en de lader",
-      "short": "Zonder thuislader kies je zelf je laaddagen. Rangy toont of dat volstaat. In de kou kost elke koude start extra; met een thuislader kan je voorverwarmen aan de lader.",
+      "short": "Zonder laadpunt thuis kies je zelf je laaddagen. Rangy toont of dat volstaat. In de kou kost elke koude start extra; met een laadpunt thuis kan je voorverwarmen aan de lader.",
       "video": null,
       "blocks": [
         { "type": "lead", "text": "Hoe vaak je moet laden, hangt af van je week. In de kou kost elke koude start bovendien extra." },
-        { "type": "h", "text": "ZONDER THUISLADER" },
+        { "type": "h", "text": "ZONDER LAADPUNT THUIS" },
         { "type": "p", "text": "Bij Jouw situatie kies je zelf je laaddagen. Op een laaddag vertrek je met {to} %: je laadt vóór de ritten van die dag, bijvoorbeeld 's nachts of 's ochtends aan een publieke laadpaal. Zakt de batterij vóór een rit toch onder {from} %, dan toont Rangy een extra laadbeurt op die dag." },
         { "type": "p", "text": "Kies je geen dagen, dan stelt Rangy ze voor: zo weinig mogelijk laaddagen per week, en bij een gelijk aantal de dagen waarop de batterij het minst diep zakt. Rangy rekent daarvoor elke combinatie van weekdagen door, twee weken na elkaar, en toont de tweede week. Zo hangt het niet af van hoe vol de batterij op de eerste maandag was." },
-        { "type": "h", "text": "MET THUISLADER" },
-        { "type": "p", "text": "Laad je thuis of op het werk, dan begint elke dag met een volle batterij. Een dag is zeker haalbaar als hij niet meer dan {maxShare} % van de batterij vraagt." },
+        { "type": "h", "text": "MET LAADPUNT THUIS" },
+        { "type": "p", "text": "Heb je thuis een laadpunt, dan begint elke dag met een volle batterij. Een dag is zeker haalbaar als hij niet meer dan {maxShare} % van de batterij vraagt." },
         { "type": "h", "text": "KOUDE START" },
         { "type": "p", "text": "Na een tijd stilstaan in de kou moeten het interieur en de batterij eerst opwarmen. Dat kost extra, bovenop de verwarming tijdens het rijden. Rangy telt elke rit als een koude start, en bij heen en terug ook de terugrit: de wagen stond stil op de bestemming." },
         {
           "type": "table",
           "head": ["", "WARME WAGEN", "KOUDE START", "VOORVERWARMD"],
           "rows": "warmup.rows",
-          "caption": "RIT VAN 4 KM IN DE BEBOUWDE KOM, HEEN EN TERUG · DEEL VAN EEN VOLLE BATTERIJ · MINST ZUINIGE VARIANT · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · RIT VAN 4 KM IN DE BEBOUWDE KOM, HEEN EN TERUG · DEEL VAN EEN VOLLE BATTERIJ · MINDER ZUINIGE SCHATTING · BEREKEND MET HET MODEL"
         },
         { "type": "p", "text": "Op korte ritten weegt dat zwaar: bij {warmup.coldTemp} kost deze rit met een koude start {warmup.coldRatio} keer zoveel als met een warme wagen. Op een lange rit valt het opwarmen weg tegen het rijden zelf." },
         { "type": "h", "text": "VOORVERWARMEN" },
-        { "type": "p", "text": "Met een thuislader kan je de wagen opwarmen terwijl hij nog aan de lader hangt. Die energie komt dan grotendeels van het net. Zet je Voorverwarmen aan bij Jouw situatie, dan haalt Rangy een deel van het opwarmen weg bij de heenrit. De terugrit blijft een koude start." },
-        { "type": "note", "text": "Laden van {from} tot {to} % en laden vóór de ritten van die dag: eigen aanname. Opwarmen: tot ± 860 Wh per koude start bij −1 °C en geen meetbaar verschil vanaf 21 °C (Salisbury, 2016); daartussen rechtlijnig: eigen aanname. Zuinigste variant: 38 % minder met een warmtepomp (Walsh et al., 2024). Voorverwarmen spaarde 9 tot 20 % op een stadsrit van 12 km bij −7 °C (Walsh et al., 2024); daarop is het deel afgesteld dat voorverwarmen wegneemt: eigen berekening." }
+        { "type": "p", "text": "Met een laadpunt thuis kan je de wagen opwarmen terwijl hij nog aan de lader hangt. Die energie komt dan grotendeels van het net. Zet je Voorverwarmen aan bij Jouw situatie, dan haalt Rangy een deel van het opwarmen weg bij de heenrit. De terugrit blijft een koude start." },
+        { "type": "note", "text": "Laden van {from} tot {to} % en laden vóór de ritten van die dag: eigen aanname. Laad je op het werk, dan laad je pas na de heenrit; voor die heenrit rekent Rangy dan iets te gunstig. Opwarmen: tot ± 860 Wh per koude start bij −1 °C en geen meetbaar verschil vanaf 21 °C (Salisbury, 2016); daartussen gelijkmatig: eigen aanname. Zuinige schatting: 38 % minder met een warmtepomp (Walsh et al., 2024). Voorverwarmen spaarde 9 tot 20 % op een stadsrit van 12 km bij −7 °C (Walsh et al., 2024); daarop is het deel afgesteld dat voorverwarmen wegneemt: eigen berekening." }
       ]
     },
     {
@@ -83,22 +84,24 @@
       "sub": "Tesla Model Y Standard RWD · 60 kWh",
       "blocks": [
         { "type": "lead", "text": "Alle cijfers in Rangy gelden voor één wagen. Zo kan je ritten en omstandigheden eerlijk vergelijken." },
+        { "type": "p", "text": "RWD staat voor achterwielaandrijving (rear-wheel drive): alleen de achterwielen worden aangedreven. kWh (kilowattuur) zegt hoeveel energie de batterij kan opslaan: hoe meer kWh, hoe verder je komt." },
         {
           "type": "table",
+          "caption": "VASTE WAARDEN VAN DE REFERENTIEWAGEN, NIET JOUW INSTELLINGEN",
           "rows": [
             ["MODEL", "TESLA MODEL Y STANDARD RWD"],
             ["BATTERIJ (BRUIKBAAR)", "60 KWH"],
             ["GEWICHT (RIJKLAAR)", "1906 KG"],
             ["BESTUURDER", "+{kgPassenger} KG, INBEGREPEN"],
-            ["STAD · {baseTemp} °C", "{car.city} KM"],
-            ["SNELWEG {baseSpeed} KM/H · {baseTemp} °C", "{car.highway} KM"]
+            ["BEBOUWDE KOM · {baseTemp} °C", "{car.city} KM"],
+            ["SNELWEG {baseSpeed} KM/U · {baseTemp} °C", "{car.highway} KM"]
           ]
         },
         { "type": "note", "text": "Gewicht: Tesla (z.d.). Bruikbare batterij: geschat door EV Database (z.d.). Bereik: berekend met het rekenmodel, vlak, zonder lading en zonder wind, tot de batterij leeg is. Rangy staat los van Tesla; zie Disclaimer & bronnen." },
         { "type": "h", "text": "WAAROM DEZE WAGEN?" },
-        { "type": "p", "text": "De Model Y was in 2024 de meest ingeschreven elektrische wagen in België: 13.223 nieuwe inschrijvingen, waarvan 9.017 door bedrijven (Febiac, 2025a). Het is dus een wagen die in België veel rondrijdt, vaak als bedrijfswagen. Bovendien is er veel data over beschikbaar, zowel uit primaire bronnen (zoals Tesla zelf en onafhankelijke rijtests) als uit secundaire bronnen (zoals EV Database)." },
+        { "type": "p", "text": "De Model Y was in 2024 de meest ingeschreven elektrische wagen in België: 13.223 nieuwe inschrijvingen, waarvan 9.017 door bedrijven (Febiac, 2025a). Het is dus een wagen die in België veel rondrijdt, vaak als bedrijfswagen. Na hun leasingcontract komen steeds meer van die wagens op de tweedehandsmarkt, waar ook particulieren ze kopen (Heylen, 2024). Bovendien is er veel data over beschikbaar, zowel uit primaire bronnen (zoals Tesla zelf en onafhankelijke rijtests) als uit secundaire bronnen (zoals EV Database)." },
         { "type": "h", "text": "EEN ANDERE WAGEN?" },
-        { "type": "p", "text": "Met een grotere batterij of een zuinigere vorm kom je verder, met een zwaardere of hogere wagen minder ver. Snelheid, kou en lading werken bij elke EV in dezelfde richting, maar de kilometers verschillen." }
+        { "type": "p", "text": "Met een grotere batterij of een zuinigere vorm kom je verder, met een zwaardere of hogere wagen minder ver. Snelheid, kou en lading werken bij elk elektrisch voertuig in dezelfde richting, maar de kilometers verschillen." }
       ]
     },
     {
@@ -107,7 +110,7 @@
       "title": "Het rekenmodel",
       "sub": "Natuurkunde, testcyclus en waarom een marge",
       "blocks": [
-        { "type": "lead", "text": "Rangy gebruikt een natuurkundig model: het rekent uit hoeveel energie elke kilometer kost." },
+        { "type": "lead", "text": "Rangy gebruikt een natuurkundig model: het rekent uit hoeveel energie elke kilometer kost. Deze pagina is voor wie precies wil weten hoe Rangy rekent." },
         { "type": "h", "text": "WAAR DE ENERGIE NAARTOE GAAT" },
         {
           "type": "bullets",
@@ -125,7 +128,7 @@
         { "type": "h", "text": "KOU" },
         { "type": "p", "text": "Bij kou levert de batterij minder capaciteit en werkt de aandrijving iets minder efficiënt. Daarbovenop moet de verwarming aan." },
         { "type": "h", "text": "AFGESTEMD OP METINGEN" },
-        { "type": "p", "text": "Luchtweerstand, rolweerstand en verwarming zijn afgestemd op meetpunten. Voor de verwarming bestaan twee varianten: één op basis van onderzoek en één op basis van EV Database. Het verschil tussen beide bepaalt de marge die je in Rangy ziet. Het effect van wind is afgestemd op rijdata van A Better Routeplanner, het opwarmen op metingen van Idaho National Laboratory en het Amerikaanse Department of Energy." },
+        { "type": "p", "text": "Luchtweerstand, rolweerstand en verwarming zijn afgestemd op meetpunten. Voor de verwarming bestaan twee schattingen: één op basis van onderzoek en één op basis van EV Database. Het verschil tussen beide bepaalt de marge die je in Rangy ziet. Het effect van wind is afgestemd op rijdata van A Better Routeplanner, het opwarmen op metingen van Idaho National Laboratory en het Amerikaanse Department of Energy." },
         { "type": "note", "text": "Alle parameters en hun bron staan bij Disclaimer & bronnen." }
       ]
     },
@@ -134,30 +137,30 @@
       "group": "factoren",
       "title": "Snelheid",
       "sub": "Hoe sneller, hoe meer luchtweerstand",
-      "short": "Met de slider kies je je snelheid op de snelweg. Hoe sneller je rijdt, hoe harder de wagen tegen de lucht in moet duwen. Die luchtweerstand groeit met het kwadraat van de snelheid.",
+      "short": "Met de schuifbalk kies je je snelheid op de snelweg. Hoe sneller je rijdt, hoe harder de wagen tegen de lucht in moet duwen. Die luchtweerstand groeit met het kwadraat van de snelheid.",
       "video": null,
       "blocks": [
-        { "type": "lead", "text": "Met de slider stel je in hoe snel je op de snelweg rijdt. Hoe sneller, hoe meer energie elke kilometer kost." },
+        { "type": "lead", "text": "Met de schuifbalk stel je in hoe snel je op de snelweg rijdt. Hoe sneller, hoe meer energie elke kilometer kost." },
         {
           "type": "bars",
           "rows": [
-            { "label": "{speed.0.speedKmh} KM/H", "band": "speed.0" },
-            { "label": "{speed.1.speedKmh} KM/H", "band": "speed.1" },
-            { "label": "{speed.2.speedKmh} KM/H", "band": "speed.2" }
+            { "label": "{speed.0.speedKmh} KM/U", "band": "speed.0" },
+            { "label": "{speed.1.speedKmh} KM/U", "band": "speed.1" },
+            { "label": "{speed.2.speedKmh} KM/U", "band": "speed.2" }
           ],
-          "caption": "SNELWEG · {baseTemp} °C · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · SNELWEG · {baseTemp} °C · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
         },
         { "type": "p", "text": "De wagen moet de lucht voor zich uit duwen. Die luchtweerstand groeit met het kwadraat van de snelheid: dubbel zo snel is vier keer zoveel weerstand. Rolweerstand en elektronica veranderen veel minder." },
-        { "type": "p", "text": "Op de andere wegen speelt de slider geen rol. In de bebouwde kom volgt Rangy een testcyclus, op de expresweg de limiet ± {tol} km/u. Kent de route een limiet op de snelweg, dan rijdt Rangy daar nooit sneller dan die limiet + {tol} km/u." },
+        { "type": "p", "text": "Op de andere wegen speelt de schuifbalk geen rol. In de bebouwde kom volgt Rangy een testcyclus, op de expresweg de limiet ± {tol} km/u. Kent de route een limiet op de snelweg, dan rijdt Rangy daar nooit sneller dan die limiet + {tol} km/u." },
         { "type": "h", "text": "CONSTANT OF WISSELEND" },
-        { "type": "p", "text": "De slider is je kruissnelheid: de snelheid die je meestal aanhoudt. Rangy rekent alsof je die constant rijdt. Rij je afwisselend trager en sneller, dan kost dat meer, ook al is het gemiddelde hetzelfde. De snelle stukken kosten meer energie dan de trage stukken die kan sparen, omdat de luchtweerstand met het kwadraat stijgt." },
+        { "type": "p", "text": "De schuifbalk is je kruissnelheid: de snelheid die je meestal aanhoudt. Rangy rekent alsof je die constant rijdt. Rij je afwisselend trager en sneller, dan kost dat meer, ook al is het gemiddelde hetzelfde. De snelle stukken kosten meer energie dan je op de trage stukken die bespaart, omdat de luchtweerstand met het kwadraat stijgt." },
         {
           "type": "bars",
           "rows": [
-            { "label": "CONSTANT {variation.avg} KM/H", "band": "variation.constant" },
-            { "label": "AFWISSELEND {variation.slowKmh} EN {variation.fastKmh} KM/H", "band": "variation.varied" }
+            { "label": "CONSTANT {variation.avg} KM/U", "band": "variation.constant" },
+            { "label": "AFWISSELEND {variation.slowKmh} EN {variation.fastKmh} KM/U", "band": "variation.varied" }
           ],
-          "caption": "SNELWEG · ELK DE HELFT VAN DE AFSTAND · {baseTemp} °C · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · SNELWEG · ELK DE HELFT VAN DE AFSTAND · {baseTemp} °C · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
         },
         { "type": "p", "text": "Dat scheelt ongeveer {variation.loss} %. Daarbovenop kost elke keer optrekken energie, en bij het remmen win je maar een deel terug. Dat rekent Rangy niet mee: wie vaak versnelt en remt, komt minder ver dan Rangy toont." },
         { "type": "note", "text": "De afwijking van ± {tol} km/u rond de limiet: eigen aanname. Constant tegenover afwisselend: eigen berekening met het model. Bij het remmen wint de wagen ongeveer 60 % terug (Armenta-Déu & Cortés, 2023)." }
@@ -171,7 +174,7 @@
       "short": "Een koude batterij levert iets minder energie en de verwarming moet aan. In de stad rij je traag, dus draait de verwarming lang voor elke kilometer.",
       "video": null,
       "blocks": [
-        { "type": "lead", "text": "Bij −5 °C kom je in de stad {winter.lossLow} tot {winter.lossHigh} km minder ver. Het grootste deel gaat naar de verwarming, niet naar de batterij." },
+        { "type": "lead", "text": "In dit voorbeeld kom je bij −5 °C in de stad {winter.lossLow} tot {winter.lossHigh} km minder ver. Het meeste daarvan kost de verwarming; de koude batterij zelf kost minder." },
         {
           "type": "bars",
           "rows": [
@@ -193,14 +196,14 @@
             { "color": "charge", "label": "VERWARMING" },
             { "color": "grey", "label": "KOUDE BATTERIJ" }
           ],
-          "caption": "STADSRIT · 20 °C → −5 °C · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · RIT IN DE BEBOUWDE KOM · 20 °C → −5 °C · BEREKEND MET HET MODEL"
         },
         {
           "type": "items",
           "items": [
             { "color": "charge", "label": "VERWARMING · {winter.heat} KM", "text": "In de stad rijd je traag. De verwarming draait dan lang voor elke kilometer die je aflegt." },
             { "color": "grey", "label": "KOUDE BATTERIJ · {winter.coldBattery} KM", "text": "Een koude batterij kan minder energie leveren en de aandrijving werkt iets minder efficiënt." },
-            { "color": "reach", "label": "OP DE SNELWEG: OMGEKEERD", "text": "Bij 110 km/h kost de kou zelf {winter.hwyCold} km en de verwarming {winter.hwyHeat} km." }
+            { "label": "OP DE SNELWEG: OMGEKEERD", "text": "Bij 110 km/u kost de koude batterij {winter.hwyCold} km en de verwarming {winter.hwyHeat} km." }
           ]
         },
         { "type": "h", "text": "WAAROM EEN MARGE?" },
@@ -225,7 +228,7 @@
             { "label": "ZIJWIND {wind.kmh} KM/U", "band": "wind.zij" },
             { "label": "HEEN EN TERUG", "band": "wind.heenTerug" }
           ],
-          "caption": "SNELWEG 110 KM/H · {baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · SNELWEG 110 KM/U · {baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
         },
         { "type": "p", "text": "De luchtweerstand hangt af van hoe snel de lucht langs de wagen stroomt: je eigen snelheid plus de tegenwind. Komt de wind schuin, dan stijgt de weerstand ook. Rangy neemt de wind van vandaag uit het weerbericht en rekent per stuk van je route, heen en terug apart. Zonder route rekent Rangy met het gemiddelde over alle windrichtingen." },
         { "type": "note", "text": "Afgesteld op rijdata van Tesla Model 3's bij 100–120 km/u: 10 m/s tegenwind kost 19 %, zijwind 8 %, rugwind spaart 6 % (Bäcker, 2021). Wind op 10 m hoogte is bij de grond zwakker: eigen berekening." }
@@ -237,7 +240,7 @@
       "group": "factoren",
       "title": "Soort weg en terrein",
       "sub": "Bebouwde kom, expresweg, snelweg en hellingen",
-      "short": "Rangy deelt elke rit op in bebouwde kom, expresweg en snelweg. Met een bestemming komt die verdeling uit de route. Elke rit rekent Rangy als vlak: heen en terug rij je evenveel bergop als bergaf.",
+      "short": "Rangy deelt elke rit op in bebouwde kom, expresweg en snelweg. Met een bestemming komt die verdeling uit de route. Rangy rekent elke rit als vlak: heen en terug rij je evenveel bergop als bergaf.",
       "video": null,
       "blocks": [
         { "type": "lead", "text": "Hoe ver je komt, hangt ook af van de soort weg. Rangy kent er drie, en rekent elke rit als vlak." },
@@ -246,34 +249,34 @@
           "max": "roadsMax",
           "rows": [
             { "label": "BEBOUWDE KOM", "band": "roads.0.kom" },
-            { "label": "EXPRESWEG {expres} KM/H", "band": "roads.0.expres" },
-            { "label": "SNELWEG {baseSpeed} KM/H", "band": "roads.0.snel" }
+            { "label": "EXPRESWEG {expres} KM/U", "band": "roads.0.expres" },
+            { "label": "SNELWEG {baseSpeed} KM/U", "band": "roads.0.snel" }
           ],
-          "caption": "{roads.0.temp} · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · {roads.0.temp} · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
         },
         {
           "type": "bars",
           "max": "roadsMax",
           "rows": [
             { "label": "BEBOUWDE KOM", "band": "roads.1.kom" },
-            { "label": "EXPRESWEG {expres} KM/H", "band": "roads.1.expres" },
-            { "label": "SNELWEG {baseSpeed} KM/H", "band": "roads.1.snel" }
+            { "label": "EXPRESWEG {expres} KM/U", "band": "roads.1.expres" },
+            { "label": "SNELWEG {baseSpeed} KM/U", "band": "roads.1.snel" }
           ],
-          "caption": "{roads.1.temp} · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · {roads.1.temp} · VLAK · ZONDER LADING · ZONDER WIND · BEREKEND MET HET MODEL"
         },
         {
           "type": "items",
           "items": [
-            { "label": "BEBOUWDE KOM", "text": "Traag, met veel optrekken en remmen. Bij het remmen win je een deel van de energie terug." },
+            { "label": "BEBOUWDE KOM", "text": "In de stad of het dorp: traag, met veel optrekken en remmen. Bij het remmen win je een deel van de energie terug." },
             { "label": "EXPRESWEG", "text": "Wegen buiten de bebouwde kom met een limiet van 70 tot 90 km/u. Rangy rijdt de limiet ± {tol} km/u, met af en toe vertragen en optrekken." },
             { "label": "SNELWEG", "text": "Snel en constant. De luchtweerstand bepaalt het verbruik." }
           ]
         },
         { "type": "p", "text": "Bij kou draait de verwarming. Hoe trager je rijdt, hoe langer elke kilometer duurt, en hoe meer verwarming per kilometer. Daardoor zakt het bereik in de bebouwde kom het sterkst: van {roads.0.kom} naar {roads.1.kom} km, op de snelweg van {roads.0.snel} naar {roads.1.snel} km." },
         { "type": "h", "text": "JE ROUTE" },
-        { "type": "p", "text": "Kies je bij een rit een bestemming, dan vraagt Rangy de route op bij GraphHopper, van het centrum van je thuisgemeente naar het centrum van de bestemming. Elk stuk route krijgt een soort weg op basis van de wegklasse en de snelheidslimiet uit OpenStreetMap: snelwegen en wegen vanaf 100 km/u tellen als snelweg, wegen met een limiet van 70 tot 90 km/u als expresweg, de rest als bebouwde kom. Hoofdwegen zonder gekende limiet tellen als expresweg." },
-        { "type": "p", "text": "Geef je de afstand zelf in, dan rekent Rangy met de verdeling van de voorbeeldrit, of anders met {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg." },
-        { "type": "note", "text": "Indeling in drie soorten weg, standaardverdeling en het midden van een gemeente (gewogen naar waar de adressen liggen): eigen keuze. Adressen: BeST Address (FOD BOSA). Expresweg in een rit zonder route: {expres} km/u, eigen aanname. In Vlaanderen is 70 km/u de standaard buiten de bebouwde kom; 90 km/u mag alleen onder voorwaarden, zoals een afgescheiden fietspad (ETSC, 2017)." },
+        { "type": "p", "text": "Kies je bij een rit een bestemming, dan vraagt Rangy de route op bij GraphHopper, van het midden van je thuisgemeente naar het midden van de bestemming. Elk stuk route krijgt een soort weg op basis van de wegklasse en de snelheidslimiet uit OpenStreetMap: snelwegen en wegen vanaf 100 km/u tellen als snelweg, wegen met een limiet van 70 tot 90 km/u als expresweg, de rest als bebouwde kom. Hoofdwegen zonder gekende limiet tellen als expresweg." },
+        { "type": "p", "text": "Geef je de afstand zelf in, dan rekent Rangy met de verdeling voor dat soort rit, of anders met {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Is de rit langer dan {long.km} km in één richting, dan rekent Rangy met vooral snelweg: {long.kom} % bebouwde kom, {long.expres} % expresweg en {long.snel} % snelweg." },
+        { "type": "note", "text": "Indeling in drie soorten weg, standaardverdeling, de verdeling voor lange ritten en het midden van een gemeente of deelgemeente (gewogen naar waar de adressen liggen): eigen keuze. Adressen: BeST Address (FOD BOSA); deelgemeenten zonder eigen postnaam via de statistische sectoren van Statbel. Expresweg in een rit zonder route: {expres} km/u, eigen aanname. In Vlaanderen is 70 km/u de standaard buiten de bebouwde kom; 90 km/u mag alleen onder voorwaarden, zoals een afgescheiden fietspad (ETSC, 2017)." },
         { "type": "h", "text": "TERREIN" },
         { "type": "p", "text": "Rangy rekent elke rit als vlak. Je kan het terrein daarom niet instellen. In Vlaanderen zijn de meeste ritten vlak of licht glooiend. Bovendien rij je bij heen en terug evenveel bergop als bergaf, en bergaf wint de wagen een deel terug. Je verliest dus alleen het deel dat je niet terugwint. Zo zou het bereik veranderen met afwisselend bergop en bergaf:" },
         {
@@ -283,19 +286,35 @@
             { "label": "SNELWEG · {terrain.glooiend.label}", "band": "terrain.glooiend.snelweg" },
             { "label": "SNELWEG · {terrain.heuvelachtig.label}", "band": "terrain.heuvelachtig.snelweg" }
           ],
-          "caption": "110 KM/H · {baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · 110 KM/U · {baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
         },
         {
           "type": "bars",
           "rows": [
-            { "label": "STAD · {terrain.vlak.label}", "band": "terrain.vlak.stad" },
-            { "label": "STAD · {terrain.glooiend.label}", "band": "terrain.glooiend.stad" },
-            { "label": "STAD · {terrain.heuvelachtig.label}", "band": "terrain.heuvelachtig.stad" }
+            { "label": "BEBOUWDE KOM · {terrain.vlak.label}", "band": "terrain.vlak.stad" },
+            { "label": "BEBOUWDE KOM · {terrain.glooiend.label}", "band": "terrain.glooiend.stad" },
+            { "label": "BEBOUWDE KOM · {terrain.heuvelachtig.label}", "band": "terrain.heuvelachtig.stad" }
           ],
-          "caption": "{baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · {baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
         },
         { "type": "p", "text": "Een rit die netto stijgt, bijvoorbeeld naar de Ardennen, kost wel meer dan Rangy toont." },
         { "type": "note", "text": "Vlak rekenen: eigen keuze. Glooiend = afwisselend {terrainGrade.glooiend} % bergop en bergaf, heuvelachtig = {terrainGrade.heuvelachtig} %: eigen aanname. Bergaf wint de wagen ongeveer 85 % terug (Armenta-Déu & Cortés, 2023)." }
+      ]
+    },
+    {
+      "id": "mix",
+      "group": "factoren",
+      "title": "Mix van wegen",
+      "sub": "Bebouwde kom, expresweg en snelweg in je week",
+      "short": "Rangy rekent het bereik voor een mix van bebouwde kom, expresweg en snelweg. Zolang je geen vaste ritten hebt, is dat de standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Met vaste ritten wordt het jouw mix: de wegen van je vaste ritten, gewogen naar de kilometers per week. De lijnen ZEKER en MOGELIJK BEREIK tussen je ritten gelden voor die mix.",
+      "video": null,
+      "blocks": [
+        { "type": "lead", "text": "Het bereik bovenaan geldt voor jouw mix van wegen: welk deel van je kilometers in de bebouwde kom, op een expresweg en op de snelweg ligt." },
+        { "type": "p", "if": "own", "text": "Jouw mix nu: {own.kom} % bebouwde kom, {own.expres} % expresweg en {own.snel} % snelweg." },
+        { "type": "p", "text": "Rangy telt daarvoor je vaste ritten samen, gewogen naar hoeveel kilometer je er per week mee rijdt. Ritten die af en toe terugkomen, tellen niet mee: die staan elk apart op de baan, met hun eigen wegen." },
+        { "type": "p", "text": "Kies je bij een rit een bestemming, dan komt de verdeling uit de route. Geef je de afstand zelf in, dan rekent Rangy met de verdeling voor dat soort rit, en bij een rit van meer dan {long.km} km in één richting met vooral snelweg." },
+        { "type": "p", "text": "Zolang je geen vaste ritten hebt, rekent Rangy met een standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Wat elke soort weg kost, staat bij Soort weg en terrein." },
+        { "type": "note", "text": "Standaardmix, verdeling per soort rit en verdeling voor lange ritten: eigen aanname." }
       ]
     },
     {
@@ -310,39 +329,31 @@
         {
           "type": "bars",
           "rows": [
-            { "label": "BEBOUWDE KOM · ALLEEN", "band": "load.city.empty" },
+            { "label": "BEBOUWDE KOM · ALLEEN DE BESTUURDER", "band": "load.city.empty" },
             { "label": "BEBOUWDE KOM · +{load.extraKg} KG", "band": "load.city.loaded" },
-            { "label": "SNELWEG · ALLEEN", "band": "load.hwy.empty" },
+            { "label": "SNELWEG · ALLEEN DE BESTUURDER", "band": "load.hwy.empty" },
             { "label": "SNELWEG · +{load.extraKg} KG", "band": "load.hwy.loaded" }
           ],
-          "caption": "4 PASSAGIERS + 4 STUKS BAGAGE · {baseTemp} °C · VLAK · ZONDER WIND · BEREKEND MET HET MODEL"
+          "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · 4 PASSAGIERS + 4 STUKS BAGAGE · {baseTemp} °C · VLAK · ZONDER WIND · BEREKEND MET HET MODEL"
         },
-        { "type": "p", "text": "Met een volle wagen kom je in de bebouwde kom ongeveer {load.city.loss} % minder ver, op de snelweg ongeveer {load.hwy.loss} %. In de stad trek je vaak op, en dat kost meer met meer gewicht. Op de snelweg weegt de luchtweerstand zwaarder door dan het gewicht." },
+        { "type": "p", "text": "In dit voorbeeld kom je met een volle wagen in de bebouwde kom ongeveer {load.city.loss} % minder ver, op de snelweg ongeveer {load.hwy.loss} %. In de stad trek je vaak op, en dat kost meer met meer gewicht. Op de snelweg weegt de luchtweerstand zwaarder door dan het gewicht." },
         { "type": "p", "text": "Passagiers en bagage stel je per rit in, bij Mijn ritten. Elke rit op de baan en in je week rekent met zijn eigen lading. Het grote getal bovenaan geldt zonder lading." },
         { "type": "note", "text": "Een passagier telt voor {kgPassenger} kg, de standaardmassa die ook voor de bestuurder geldt (Verordening (EU) 1230/2012). Een stuk bagage telt voor {kgBag} kg: eigen aanname. De bestuurder zit altijd al in de berekening." }
       ]
     },
     {
-      "id": "mix",
-      "group": null,
-      "title": "Mix van wegen",
-      "short": "Rangy rekent het bereik voor een mix van bebouwde kom, expresweg en snelweg. Zolang je geen vaste ritten hebt, is dat de standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Met vaste ritten wordt het jouw mix: de wegen van je vaste ritten, gewogen naar de kilometers per week. Het zekere en het mogelijke bereik tussen je ritten gelden voor die mix.",
-      "more": "hoe-werkt",
-      "video": null
-    },
-    {
       "id": "disclaimer",
       "group": "over",
       "title": "Disclaimer & bronnen",
-      "sub": "Een schatting, geen band met Tesla",
+      "sub": "Een schatting, los van Tesla",
       "blocks": [
         { "type": "lead", "text": "Rangy geeft een schatting, geen belofte. Vertrouw er niet blindelings op." },
-        { "type": "p", "text": "Alle cijfers gelden voor de referentiewagen. Zeker haalbaar betekent dat je aankomt met nog {res} % in de batterij; het mogelijke bereik gaat tot een lege batterij. Jouw wagen, je rijstijl, het verkeer, wind die anders waait dan voorspeld, hellingen en de staat van de batterij kunnen het echte bereik doen afwijken. Gebruik Rangy om te zien wat een EV ongeveer aankan, niet om een rit tot op de kilometer te plannen." },
-        { "type": "p", "text": "Onderweg geldt wat je wagen zelf aangeeft: volg het bereik en de batterij op het scherm van je wagen, en plan een laadstop als je twijfelt. Je blijft zelf verantwoordelijk voor je rit en je laadstops." },
-        { "type": "h", "text": "GEEN BAND MET TESLA" },
+        { "type": "p", "text": "Alle cijfers gelden voor de referentiewagen. Zeker haalbaar betekent dat je aankomt met nog {res} % in de batterij; het mogelijke bereik gaat tot een lege batterij. Jouw wagen, je rijstijl, het verkeer, wind die anders waait dan voorspeld, hellingen en de staat van de batterij kunnen het echte bereik doen afwijken. Gebruik Rangy om te zien wat een elektrisch voertuig ongeveer aankan, niet om een rit tot op de kilometer te plannen." },
+        { "type": "p", "text": "Rij je later elektrisch, dan geldt onderweg wat je wagen zelf aangeeft: volg het bereik en de batterij op het scherm van je wagen, en laad tijdig als je twijfelt. Je blijft zelf verantwoordelijk voor je rit en voor waar je laadt." },
+        { "type": "h", "text": "LOS VAN TESLA" },
         { "type": "p", "text": "Rangy is een onafhankelijk studentenproject. Het is niet verbonden met Tesla, Inc. en wordt niet door Tesla gesponsord of goedgekeurd. Tesla en Model Y zijn merken van Tesla, Inc.; Rangy gebruikt die namen alleen om de referentiewagen aan te duiden. Alle cijfers komen uit een eigen rekenmodel op basis van publieke bronnen, niet uit gegevens van Tesla." },
         { "type": "h", "text": "PRIVACY" },
-        { "type": "p", "text": "Je ritten en je situatie blijven op dit toestel. Rangy vraagt geen account. Voor een route stuurt Rangy alleen het midden van twee gemeenten naar GraphHopper, nooit een adres. Voor het weer stuurt Rangy een ruwe locatie (op ± 1 km) of de stad die je kiest naar API Ninjas." },
+        { "type": "p", "text": "Je ritten en je situatie blijven op dit toestel. Rangy vraagt geen account. Voor een route stuurt Rangy alleen het midden van twee gemeenten naar GraphHopper, nooit een adres. Voor het weer stuurt Rangy het midden van je thuisgemeente of -deelgemeente (afgerond op ± 1 km), of van Gent zolang je er geen gekozen hebt, naar API Ninjas." },
         { "type": "h", "text": "BRONNEN" },
         { "type": "sources" },
         { "type": "note", "text": "Waarden die niet uit een bron komen, zijn eigen berekeningen of aannames en staan zo vermeld bij het onderwerp." }
@@ -359,12 +370,14 @@
     { "use": "snelheidslimieten buiten de bebouwde kom in Vlaanderen", "ref": "European Transport Safety Council. (2017, 5 januari). *Flanders reduces out of town speed limits*.", "url": "https://etsc.eu/flanders-reduces-out-of-town-speed-limits/" },
     { "use": "bruikbare batterij, een variant van de verwarming, referentietemperatuur", "ref": "EV Database. (z.d.). *Tesla Model Y RWD (Juniper)*. Geraadpleegd op 2 november 2026, van", "url": "https://ev-database.org/car/3741/Tesla-Model-Y-RWD" },
     { "use": "inschrijvingen in België in 2024 (waarom deze wagen)", "ref": "Febiac. (2025a). *Persbericht: inschrijvingen 2024*.", "url": "https://www.febiac.be/sites/default/files/media/file/2025-01/Persbericht%202024%20NL.pdf" },
-    { "use": "adressen voor het midden van elke gemeente", "ref": "FOD BOSA. (z.d.). *BeST Address* [Open data, CC BY 4.0]. Verwerkt door LeKoala (2026), *belgian-geography* (snapshot 2026-11-05).", "url": "https://opendata.bosa.be/" },
+    { "use": "adressen voor het midden van elke gemeente en deelgemeente", "ref": "FOD BOSA. (z.d.). *BeST Address* [Open data, CC BY 4.0]. Gemeenten verwerkt door LeKoala (2026), *belgian-geography* (snapshot 2026-11-05); deelgemeenten uit de OpenAddresses-export, geraadpleegd op 9 december 2026.", "url": "https://opendata.bosa.be/" },
     { "use": "routes (vermelding: graphhopper.com/attribution)", "ref": "GraphHopper. (z.d.). *GraphHopper Directions API: Routing API* [API-documentatie].", "url": "https://docs.graphhopper.com/openapi/routing" },
+    { "use": "leasingwagens die op de tweedehandsmarkt komen (waarom deze wagen)", "ref": "Heylen, K. (2024, 3 juli). *Tweedehandsverkoop van elektrische auto's in eerste helft van 2024 fors gestegen*. VRT NWS.", "url": "https://www.vrt.be/vrtnws/nl/2024/07/03/tweedehandsverkoop-van-elektrische-auto-s-in-de-eerste-helft-van/" },
     { "use": "WLTC klasse 3b als data (snelheid per seconde)", "ref": "Joint Research Centre. (2019). *wltp* (versie 0.1.2a0) [Software, EUPL-licentie]. Europese Commissie.", "url": "https://pypi.org/project/wltp/" },
     { "use": "verbruik van de airco", "ref": "Li, K., Luo, S., Fan, L., Hu, S., Zhou, X., Tu, R., Zhang, H., Jin, X., Zhao, X., & Su, L. (2021). Investigation on the performance and characteristics of a heat pump system for electric vehicles under extreme temperature conditions. *Case Studies in Thermal Engineering, 27*, 101308.", "url": "https://doi.org/10.1016/j.csite.2021.101308" },
     { "use": "wegen, wegklassen en snelheidslimieten in de routes", "ref": "© OpenStreetMap-bijdragers. (z.d.). *OpenStreetMap* [Open data, ODbL].", "url": "https://www.openstreetmap.org/copyright" },
     { "use": "extra verbruik bij een koude start", "ref": "Salisbury, S. (2016). *Cold weather on-road testing of a 2015 Nissan Leaf* (INL/EXT-16-39028). Idaho National Laboratory.", "url": "https://avt.inl.gov/sites/default/files/pdf/fsev/2015LeafColdWeatherTestJune2016.pdf" },
+    { "use": "middelpunt van deelgemeenten die hun postnaam delen", "ref": "Statbel. (2025). *Statistische sectoren 2025* [Open data, toestand 1 januari 2025, bijgewerkt 26 september 2025].", "url": "https://statbel.fgov.be/en/open-data/statistical-sectors-2025" },
     { "use": "rijklaar gewicht", "ref": "Tesla. (z.d.). *Model Y*. Geraadpleegd op 2 november 2026, van", "url": "https://www.tesla.com/nl_be/modely" },
     { "use": "testcyclus voor de bebouwde kom en de expresweg (WLTC klasse 3b)", "ref": "United Nations Economic Commission for Europe. (2014). *Global technical regulation No. 15: Worldwide harmonized Light vehicles Test Procedure* (ECE/TRANS/180/Add.15).", "url": "https://unece.org/transport/standards/transport/vehicle-regulations-wp29/global-technical-regulations-gtrs" },
     { "use": "rendement van batterij tot wiel", "ref": "U.S. Department of Energy & U.S. Environmental Protection Agency. (z.d.). *Where the energy goes: Electric cars*.", "url": "https://fueleconomy.gov/feg/atv-ev.shtml" },

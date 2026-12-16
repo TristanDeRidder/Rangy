@@ -1,5 +1,5 @@
 /**
- * Rekenmodel actieradius – Tesla Model Y RWD (Juniper)
+ * Rekenmodel bereik – Tesla Model Y RWD (Juniper)
  *
  * Fysisch model voor het energieverbruik bij constante snelheid,
  * met de drie projectvariabelen: snelheid, temperatuur en terrein.
@@ -138,13 +138,13 @@ export function consumptionWhPerKm(o, veh = DEFAULT_VEHICLE) {
 
 /**
  * "Effectief" verbruik: verbruik gedeeld door de capaciteitsfactor.
- * Zo rekent EV Database: actieradius = 60 kWh / verbruik, ook bij kou.
+ * Zo rekent EV Database: bereik = 60 kWh / verbruik, ook bij kou.
  */
 export function effectiveConsumptionWhPerKm(o, veh = DEFAULT_VEHICLE) {
   return consumptionWhPerKm(o, veh) / capacityFactor(o.tempC ?? T_REF, veh);
 }
 
-/** Actieradius (km) bij constante omstandigheden op vlakke weg of vaste helling. */
+/** Bereik (km) bij constante omstandigheden op vlakke weg of vaste helling. */
 export function rangeKm(o, veh = DEFAULT_VEHICLE) {
   const wh = consumptionWhPerKm(o, veh);
   if (wh <= 0) return Infinity;
@@ -154,7 +154,7 @@ export function rangeKm(o, veh = DEFAULT_VEHICLE) {
 /**
  * Rijcyclus seconde per seconde doorrekenen, inclusief optrekken en remmen.
  * Bij vertragen wordt de vrijkomende energie teruggewonnen met etaRegenBraking.
- * @param {number[]} speedsKmh  snelheid per tijdstap (km/h)
+ * @param {number[]} speedsKmh  snelheid per tijdstap (km/u)
  * @param {{tempC?:number, extraKg?:number, hvac?:boolean, gradePct?:number, dt?:number, wind?:object|null}} conditions
  * @returns {{distanceKm:number, energyWh:number, whPerKm:number, avgKmh:number}}
  */

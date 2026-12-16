@@ -1,31 +1,13 @@
 import { useEffect, useState } from 'react';
-import { CITIES, DEFAULT_CITY } from './cities.js';
 import { fetchWeather } from './weatherApi.js';
 
-const STORAGE_KEY = 'rangy.location';
-
 /**
- * Gekozen plek: een stad uit de lijst of de (afgeronde) locatie van het toestel.
- * @typedef {{ kind: 'city', id: string, name: string, lat: number, lon: number }
- *   | { kind: 'geo', name: string, lat: number, lon: number }} Place
+ * Weer van vandaag voor een plaats: de thuisgemeente of -deelgemeente uit Jouw situatie (zelfde middelpunt
+ * als de routes), of Gent zolang er geen thuisgemeente is (zie App). Geen eigen keuze van stad of locatie meer
+ * (walkthrough #16): het weer volgt de plaats waar je ritten beginnen.
+ * @param {{ name: string, lat: number, lon: number }} place
  */
-function loadPlace() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.kind === 'city') {
-      const city = CITIES.find((c) => c.id === saved.id);
-      if (city) return { kind: 'city', ...city };
-    }
-    if (saved?.kind === 'geo' && Number.isFinite(saved.lat) && Number.isFinite(saved.lon)) return saved;
-  } catch {
-    /* geen opslag beschikbaar */
-  }
-  return { kind: 'city', ...DEFAULT_CITY };
-}
-
-/** Weer voor de gekozen plek. De keuze blijft op het toestel bewaard. */
-export function useWeather() {
-  const [place, setPlaceState] = useState(loadPlace);
+export function useWeather(place) {
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
 
   useEffect(() => {
@@ -38,16 +20,7 @@ export function useWeather() {
       },
     );
     return () => ctrl.abort();
-  }, [place.lat, place.lon]);
+  }, [place.lat, place.lon]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setPlace = (next) => {
-    setPlaceState(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* niet bewaard: geldt tot de pagina sluit */
-    }
-  };
-
-  return { place, setPlace, ...state };
+  return { place, ...state };
 }

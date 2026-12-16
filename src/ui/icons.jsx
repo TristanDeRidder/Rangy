@@ -2,9 +2,6 @@
 const base = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true };
 const stroke = { stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
-export const IconCloud = () => (
-  <svg {...base} width={16} height={16}><path {...stroke} strokeWidth={1.8} d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg>
-);
 export const IconInfo = () => (
   <svg {...base}><circle {...stroke} strokeWidth={1.8} cx="12" cy="12" r="9" /><path {...stroke} strokeWidth={1.8} d="M12 11V16M12 8H12.01" /></svg>
 );
@@ -25,9 +22,6 @@ export const IconChevronDown = () => (
 );
 export const IconLock = () => (
   <svg {...base} width={16} height={16}><rect {...stroke} strokeWidth={1.8} x="5" y="11" width="14" height="10" rx="2" /><path {...stroke} strokeWidth={1.8} d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-);
-export const IconPin = () => (
-  <svg {...base} width={16} height={16}><path {...stroke} strokeWidth={1.8} d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z" /><circle {...stroke} strokeWidth={1.8} cx="12" cy="9.5" r="2.5" /></svg>
 );
 /** Laden (bliksem), uit het ontwerp (icon/laden). */
 export const IconBolt = ({ size = 14, title }) => (

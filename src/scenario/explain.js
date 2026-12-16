@@ -4,7 +4,7 @@
  *
  * Per onderwerp: speedRows en speedVariation (Snelheid), roadRows (Soort weg), loadRows (Lading), terrainRows (Terrein),
  * windRows (Wind), warmupRows (Laden en voorverwarmen), carFacts (Referentiewagen).
- * Wat van de keuzes van de gebruiker afhangt (bereik, drukste dag), komt rechtstreeks uit het plan.
+ * Wat van de keuzes van de gebruiker afhangt (bereik, zwaarste dag), komt rechtstreeks uit het plan.
  */
 import { mixRange, routeShare, ROADS } from './roads.js';
 import { rangeBand, extraKgOf } from './vehicle.js';
@@ -35,8 +35,8 @@ export function speedVariation(avg = BASE.speedKmh, spread = 20) {
   const slow = range(SNEL, { speedKmh: avg - spread });
   const fast = range(SNEL, { speedKmh: avg + spread });
   const h = (k) => 2 / (1 / slow[k] + 1 / fast[k]);
-  const varied = { low: h('low'), high: h('high') };
-  varied.mid = (varied.low + varied.high) / 2;
+  const varied = { low: h('low'), high: h('high'), safe: h('safe') };
+  varied.mid = (varied.safe + varied.high) / 2; // zelfde midden als mixRange: tussen zeker en mogelijk
   return { avg, slowKmh: avg - spread, fastKmh: avg + spread, constant, varied, lossPct: (1 - varied.mid / constant.mid) * 100 };
 }
 

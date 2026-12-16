@@ -18,22 +18,23 @@ export const GUESS_DEFAULT = 250;
 
 /**
  * Eigen inschatting tegenover Rangy. Neutraal verwoord: hoger, lager of binnen de marge.
- * Binnen de marge = tussen de afgeronde onder- en bovengrens die het overzicht toont.
+ * Binnen de marge = tussen zeker en mogelijk, afgerond zoals het overzicht ze toont. Het verschil telt vanaf het midden.
  * @param {number|null} guessKm
- * @param {{ low: number, high: number, mid: number }} rangeKm
+ * @param {{ safe: number, high: number, mid: number }} rangeKm
+ * @param {boolean} [today]  true = met het weer van vandaag, false = met een gekozen temperatuur (walkthrough #7)
  * @returns {{ kind: 'binnen'|'hoger'|'lager', diffKm: number, text: string } | null}
  *          kind 'hoger' = Rangy schat hoger dan de bezoeker
  */
-export function compareGuess(guessKm, rangeKm) {
+export function compareGuess(guessKm, rangeKm, today = true) {
   if (guessKm == null || !Number.isFinite(guessKm)) return null;
-  const low = round10(rangeKm.low);
+  const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
   if (guessKm >= low && guessKm <= high) {
     return { kind: 'binnen', diffKm: 0, text: 'Jouw inschatting ligt binnen de marge van Rangy.' };
   }
   const diffKm = Math.max(10, round10(Math.abs(rangeKm.mid - guessKm)));
   const kind = guessKm < low ? 'hoger' : 'lager';
-  return { kind, diffKm, text: `Rangy schat de actieradius vandaag ongeveer ${diffKm} km ${kind} in dan jij.` };
+  return { kind, diffKm, text: `Rangy schat het bereik ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
 }
 
 /** Bovengrens van de schaal in de vergelijking: minstens 500 km, en altijd ruimte voor beide balken. */
@@ -45,16 +46,17 @@ export function compareScaleKm(guessKm, rangeKm) {
 export const STATUS_ADVICE = {
   haalbaar: 'Haal je zeker, met 10 % reserve',
   marge: 'Hangt af van je snelheid en het weer',
-  laadstop: 'Reken op een laadstop onderweg',
+  laadstop: 'Je moet onderweg laden. Rangy rekent zonder laden op je bestemming',
 };
 
 const listNl = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} en ${items.at(-1)}`);
 
 /**
  * Rijen voor "Wat dit betekent voor jouw ritten".
- *  - vaste ritten samen, met de status van de drukste dag (een volle batterij, zoals de baan)
+ *  - vaste ritten samen, met de status van de zwaarste dag (een volle batterij, zoals de baan)
  *  - elke rit die af en toe terugkomt apart
  *  - laden, als je niet (zeker) thuis laadt: zoals in de week
+ *  - ritten die nog in te vullen zijn (zonder afstand): samen, ze tellen niet mee
  * @param {import('./types.js').Plan} plan
  * @returns {{ id: string, title: string, sub: string, status?: string, chip?: { tone: string, text: string } }[]}
  */
@@ -65,7 +67,7 @@ export function tripRows(plan) {
     rows.push({
       id: 'vast',
       title: weekly.length === 1 ? weekly[0].name : `Vaste ritten · ${weekly.length}`,
-      sub: `${weekly.length > 1 ? `${listNl(weekly.map((t) => t.name))} · ` : ''}drukste dag ${DAYS[plan.busiest.day]}, ${Math.round(plan.busiest.km)} km`,
+      sub: `${weekly.length > 1 ? `${listNl(weekly.map((t) => t.name))} · ` : ''}zwaarste dag ${DAYS[plan.busiest.day]}, ${Math.round(plan.busiest.km)} km`,
       status: plan.busiest.status,
     });
   }
@@ -76,7 +78,8 @@ export function tripRows(plan) {
   if (week && weekly.length) {
     const days = week.days.filter((d) => d.charged).map((d) => d.label);
     const n = week.charges + week.extra;
-    let chip = { tone: 'marge', text: `± ${n}× per week` };
+    // aantal laadbeurten neutraal, zoals in de week: geel betekent "hangt ervan af" (testronde #10)
+    let chip = { tone: 'neutral', text: `± ${n}× per week` };
     if (week.enRoute) chip = { tone: 'laadstop', text: 'Onderweg laden' };
     else if (week.extra) chip = { tone: 'laadstop', text: `${week.extra}× extra laden` };
     rows.push({
@@ -84,6 +87,15 @@ export function tripRows(plan) {
       title: 'Laden',
       sub: days.length ? `${week.planned ? 'Laden' : 'Voorstel: laden'} op ${listNl(days)}` : 'Geen laadbeurt nodig deze week',
       chip,
+    });
+  }
+  const todo = plan.todo ?? [];
+  if (todo.length) {
+    rows.push({
+      id: 'todo',
+      title: todo.length === 1 ? todo[0].name : `Nog in te vullen · ${todo.length}`,
+      sub: todo.length > 1 ? listNl(todo.map((t) => t.name)) : 'Nog in te vullen: geen afstand',
+      chip: { tone: 'todo', text: 'Telt nog niet mee' },
     });
   }
   return rows;
