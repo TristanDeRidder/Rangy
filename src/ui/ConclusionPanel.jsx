@@ -57,7 +57,7 @@ function Compare({ plan, weather, guessKm }) {
           <div className="flex justify-between items-center gap-3">
             <span className="flex flex-col gap-0.5">
               <span className={name}>JIJ DACHT</span>
-              <span className={sub}>JOUW INSCHATTING BIJ DE START</span>
+              <span className={sub}>GESCHAT BIJ DE START</span>
             </span>
             <span className={name}>{guessKm} KM</span>
           </div>
@@ -84,11 +84,11 @@ function Compare({ plan, weather, guessKm }) {
         <span>{scaleKm} KM</span>
       </div>
       <p className={`py-3 ${cmp ? 'text-[15px] leading-[1.35] font-medium' : 'text-[13.5px] leading-[1.35] text-muted'}`}>
-        {cmp ? cmp.text : 'Je gaf bij de start geen eigen inschatting.'}
+        {cmp ? cmp.text : 'Zonder inschatting bij de start valt er niets te vergelijken.'}
       </p>
       {own && (
         <p className="pb-3 -mt-1.5 text-[13px] leading-[1.35] text-muted">
-          Je ritten hieronder rekenen met jouw instellingen: {tempC} °C en {speedKmh} km/u op de snelweg.
+          Voor de ritten hieronder rekent Rangy met wat er nu ingesteld is: {tempC} °C en {speedKmh} km/u op de snelweg.
         </p>
       )}
     </section>
@@ -149,11 +149,11 @@ export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExpl
   const rows = tripRows(plan);
   return (
     <div className="flex flex-col gap-4.5">
-      <h3 className={eyebrow}>{guessKm != null ? 'JOUW INSCHATTING TEGENOVER RANGY' : 'DE INSCHATTING VAN RANGY'}</h3>
+      <h3 className={eyebrow}>{guessKm != null ? 'INSCHATTING TEGENOVER RANGY' : 'WAT RANGY SCHAT'}</h3>
       {/* geen groot getal meer bovenaan: dat las als jouw eigen inschatting (walkthrough #8) */}
       <Compare plan={plan} weather={weather} guessKm={guessKm} />
 
-      <h3 className={eyebrow}>WAT DIT BETEKENT VOOR JOUW RITTEN</h3>
+      <h3 className={eyebrow}>WAT DIT BETEKENT VOOR DE RITTEN</h3>
       {rows.length ? (
         <section className={`${card} px-4`}>
           {rows.map((r) => (
@@ -168,7 +168,7 @@ export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExpl
           ))}
         </section>
       ) : (
-        <p className="text-[13.5px] text-muted">Voeg je ritten toe om te zien wat je haalt.</p>
+        <p className="text-[13.5px] text-muted">Zodra er ritten zijn, staat hier wat haalbaar is.</p>
       )}
 
       <h3 id="waarom-titel" className={eyebrow}>WAAROM DIT RESULTAAT</h3>
@@ -179,7 +179,7 @@ export default function ConclusionPanel({ plan, weather, guessKm, onHint, onExpl
         <p className="text-[13px] leading-[1.4] text-[#4a4a4a]">
           Een schatting voor een Tesla Model Y Standard RWD (60 kWh) bij{' '}
           {weather?.mode === 'chosen' ? `${plan.inputs.tempC} °C (zelf gekozen)` : `het weer van vandaag in ${weather?.place ?? 'Gent'}`}, {plan.inputs.speedKmh} km/u op de
-          snelweg en de wind van vandaag. Rangy staat los van Tesla. Rij je later elektrisch, volg dan onderweg het bereik dat je wagen aangeeft.
+          snelweg en de wind van vandaag. Rangy staat los van Tesla. Wie later elektrisch rijdt, volgt onderweg best het bereik dat de wagen zelf aangeeft.
         </p>
         <button type="button" className="self-start min-h-9 font-mono text-[11px] font-semibold tracking-[0.08em] underline underline-offset-3" onClick={onExplain}>
           HOE REKENT RANGY? →

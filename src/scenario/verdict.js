@@ -30,11 +30,14 @@ export function compareGuess(guessKm, rangeKm, today = true) {
   const low = round10(rangeKm.safe);
   const high = round10(rangeKm.high);
   if (guessKm >= low && guessKm <= high) {
-    return { kind: 'binnen', diffKm: 0, text: 'Jouw inschatting ligt binnen de marge van Rangy.' };
+    return { kind: 'binnen', diffKm: 0, text: 'Mooi in de buurt: die schatting valt binnen de marge van Rangy.' };
   }
   const diffKm = Math.max(10, round10(Math.abs(rangeKm.mid - guessKm)));
   const kind = guessKm < low ? 'hoger' : 'lager';
-  return { kind, diffKm, text: `Rangy schat het bereik ${today ? 'vandaag' : 'met jouw instellingen'} ongeveer ${diffKm} km ${kind} in dan jij.` };
+  // menselijker verwoord (24 december): niet elke zin met "je" of "jouw" laten beginnen
+  const when = today ? 'Vandaag' : 'Met deze instellingen';
+  const more = kind === 'hoger' ? 'verder' : 'minder ver';
+  return { kind, diffKm, text: `${when} kom je volgens Rangy zo'n ${diffKm} km ${more} dan je dacht.` };
 }
 
 /** Bovengrens van de schaal in de vergelijking: minstens 500 km, en altijd ruimte voor beide balken. */
@@ -44,9 +47,9 @@ export function compareScaleKm(guessKm, rangeKm) {
 
 /** Korte uitleg per status, onder de naam van een rit. */
 export const STATUS_ADVICE = {
-  haalbaar: 'Haal je zeker, met 10 % reserve',
-  marge: 'Hangt af van je snelheid en het weer',
-  laadstop: 'Je moet onderweg laden. Rangy rekent zonder laden op je bestemming',
+  haalbaar: 'Lukt zeker, met nog 10 % in de batterij',
+  marge: 'Kan lukken, afhankelijk van snelheid en weer',
+  laadstop: 'Te ver voor één batterij. Laden op de bestemming telt niet mee',
 };
 
 const listNl = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} en ${items.at(-1)}`);

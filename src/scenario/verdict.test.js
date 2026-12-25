@@ -19,7 +19,7 @@ describe('compareGuess', () => {
   it('Rangy hoger: verschil met het midden, afgerond op 10 km', () => {
     const c = compareGuess(250, range);
     expect(c).toMatchObject({ kind: 'hoger', diffKm: 100 });
-    expect(c.text).toContain('100 km hoger');
+    expect(c.text).toContain('100 km verder');
   });
 
   it('Rangy lager', () => {
