@@ -2,7 +2,7 @@
  * Huidig weer via API Ninjas (https://api-ninjas.com/api/weather).
  * De oproep gaat naar /api/weather: de Vite-server stuurt die door naar
  * https://api.api-ninjas.com/v1/weather en voegt daar de API-sleutel toe,
- * zodat de sleutel nooit in de code van de browser terechtkomt (zie vite.config.js).
+ * zodat de sleutel nooit in de code van de browser terechtkomt (zie vite.config.js; online: api/weather.js).
  */
 const ENDPOINT = '/api/weather';
 const CACHE_MS = 10 * 60 * 1000; // zelfde plek binnen 10 minuten: geen nieuwe oproep (spaart het maandquotum)
@@ -30,7 +30,7 @@ export async function fetchWeather({ lat, lon }, signal) {
   if (!res.ok) {
     const detail = await res.json().then((b) => String(b?.error ?? b?.message ?? ''), () => '');
     if (res.status === 401 || res.status === 403 || /api key/i.test(detail)) {
-      throw new Error('Ongeldige of ontbrekende API-sleutel (API_NINJAS_KEY in .env.local).');
+      throw new Error('De weerdienst werkt nu niet.');
     }
     if (res.status === 429) throw new Error('Te veel aanvragen. Probeer later opnieuw.');
     throw new Error(`De weerdienst gaf een fout (${res.status}).`);

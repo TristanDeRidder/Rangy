@@ -2,7 +2,7 @@
  * Route tussen twee plaatsen (gemeente of deelgemeente) via de Routing API van GraphHopper (https://docs.graphhopper.com).
  * De oproep gaat naar /api/route: de Vite-server stuurt die door naar https://graphhopper.com/api/1/route
  * en voegt daar de sleutel (GRAPHHOPPER_KEY) toe, zodat ze nooit in de code van de browser terechtkomt
- * (zie vite.config.js).
+ * (zie vite.config.js; online: api/route.js).
  *
  * Wat naar GraphHopper gaat: alleen de middelpunten van de twee plaatsen, geen adres of locatie van het toestel.
  * Rangy bewaart daarna alleen de uitkomst (stukken route), niet de route zelf.

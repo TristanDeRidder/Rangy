@@ -14,6 +14,7 @@ npm run build      # productieversie in dist/
 
 Sleutels staan in `.env` (zie `.env.example`): `API_NINJAS_KEY` voor het weer, `GRAPHHOPPER_KEY` voor routes.
 De Vite-proxy (`/api/weather`, `/api/route`) voegt ze toe op de server; ze komen nooit in de browser.
+Online (Vercel) doen de functies in `api/` hetzelfde; de sleutels staan daar als Environment Variables.
 
 ## Opbouw
 
