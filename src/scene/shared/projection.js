@@ -4,19 +4,15 @@
  */
 
 /**
- * Lengte van de schaal: ruim genoeg voor het bereik en de verste rit, afgerond op 100 km.
- * Hoogstens anderhalve keer het mogelijke bereik: anders duwt één lange rit (bv. vakantie) de grenzen naar
- * onderen, waar de baan breed is en hun labels geen plaats hebben (walkthrough #11). Verdere ritten staan
- * aan het einde van de baan, met hun echte afstand op het label [ontwerpkeuze].
+ * Lengte van de baan in km. Vast, zodat het bereik zichtbaar korter of langer wordt als je een omstandigheid verandert
+ * en een rit altijd op dezelfde plaats staat [ontwerpkeuze].
+ * 700 km dekt elk bereik dat het model kan geven (hoogstens ± 670 km, bij 70 km/u en 22 °C, zie projection.test.js).
+ * Verdere ritten staan aan het einde van de baan, met hun echte afstand op het label.
  */
-export function scaleMaxKm(highKm, tripKms = []) {
-  const farTrip = Math.min(Math.max(0, ...tripKms) * 1.1, highKm * 1.5);
-  const far = Math.max(highKm * 1.25, farTrip, 300);
-  return Math.ceil(far / 100) * 100;
-}
+export const ROAD_KM = 700;
 
-export function toT(km, maxKm) {
-  return Math.min(1, Math.max(0, km / maxKm));
+export function toT(km) {
+  return Math.min(1, Math.max(0, km / ROAD_KM));
 }
 
 /**

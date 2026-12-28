@@ -138,7 +138,7 @@
       "title": "Snelheid",
       "sub": "Hoe sneller, hoe meer luchtweerstand",
       "short": "Met de schuifbalk kies je je snelheid op de snelweg. Hoe sneller je rijdt, hoe harder de wagen tegen de lucht in moet duwen. Die luchtweerstand groeit met het kwadraat van de snelheid.",
-      "video": null,
+      "video": "/videos/snelheid.mp4",
       "blocks": [
         { "type": "lead", "text": "Met de schuifbalk stel je in hoe snel je op de snelweg rijdt. Hoe sneller, hoe meer energie elke kilometer kost." },
         {
@@ -172,7 +172,7 @@
       "title": "Temperatuur",
       "sub": "Koude batterij en verwarming",
       "short": "Een koude batterij levert iets minder energie en de verwarming moet aan. In de stad rij je traag, dus draait de verwarming lang voor elke kilometer.",
-      "video": null,
+      "video": "/videos/temperatuur.mp4",
       "blocks": [
         { "type": "lead", "text": "In dit voorbeeld kom je bij −5 °C in de stad {winter.lossLow} tot {winter.lossHigh} km minder ver. Het meeste daarvan kost de verwarming; de koude batterij zelf kost minder." },
         {
@@ -216,7 +216,7 @@
       "title": "Wind",
       "sub": "Tegenwind kost meer dan rugwind oplevert",
       "short": "Tegenwind kost extra, rugwind helpt minder dan je zou denken, en ook zijwind kost iets. Rangy neemt de wind van vandaag uit het weerbericht en rekent per stuk van je route.",
-      "video": null,
+      "video": "/videos/wind.mp4",
       "blocks": [
         { "type": "lead", "text": "Tegenwind kost extra, rugwind helpt minder dan je zou denken. Op een rit heen en terug verlies je daardoor netto iets." },
         {
@@ -230,6 +230,7 @@
           ],
           "caption": "VOORBEELD, NIET JOUW INSTELLINGEN · SNELWEG 110 KM/U · {baseTemp} °C · ZONDER LADING · BEREKEND MET HET MODEL"
         },
+        { "type": "p", "text": "In metingen helpt rugwind minder dan de berekening voorspelt; daarom is de marge bij rugwind groter." },
         { "type": "p", "text": "De luchtweerstand hangt af van hoe snel de lucht langs de wagen stroomt: je eigen snelheid plus de tegenwind. Komt de wind schuin, dan stijgt de weerstand ook. Rangy neemt de wind van vandaag uit het weerbericht en rekent per stuk van je route, heen en terug apart. Zonder route rekent Rangy met het gemiddelde over alle windrichtingen." },
         { "type": "note", "text": "Afgesteld op rijdata van Tesla Model 3's bij 100–120 km/u: 10 m/s tegenwind kost 19 %, zijwind 8 %, rugwind spaart 6 % (Bäcker, 2021). Wind op 10 m hoogte is bij de grond zwakker: eigen berekening." }
       ]
@@ -307,7 +308,7 @@
       "title": "Mix van wegen",
       "sub": "Bebouwde kom, expresweg en snelweg in je week",
       "short": "Rangy rekent het bereik voor een mix van bebouwde kom, expresweg en snelweg. Zolang je geen vaste ritten hebt, is dat de standaardmix: {mix.kom} % bebouwde kom, {mix.expres} % expresweg en {mix.snel} % snelweg. Met vaste ritten wordt het jouw mix: de wegen van je vaste ritten, gewogen naar de kilometers per week. De lijnen ZEKER en MOGELIJK BEREIK tussen je ritten gelden voor die mix.",
-      "video": null,
+      "video": "/videos/mix-van-wegen.mp4",
       "blocks": [
         { "type": "lead", "text": "Het bereik bovenaan geldt voor jouw mix van wegen: welk deel van je kilometers in de bebouwde kom, op een expresweg en op de snelweg ligt." },
         { "type": "p", "if": "own", "text": "Jouw mix nu: {own.kom} % bebouwde kom, {own.expres} % expresweg en {own.snel} % snelweg." },

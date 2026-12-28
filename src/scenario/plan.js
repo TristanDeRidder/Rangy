@@ -13,7 +13,7 @@ import { WIND_ENABLED, normalizeWind } from './wind.js';
 import { WARMUP_ENABLED, warmupShare } from './warmup.js';
 import { DAYS, DEFAULT_MIX, normalizeTrip, normalizeSituation, tripDistance, isWeekly, isComplete, mixOf } from './trips.js';
 import { extraKgOf } from './vehicle.js';
-import { scaleMaxKm, toT } from '../scene/shared/projection.js';
+import { ROAD_KM, toT } from '../scene/shared/projection.js';
 
 /** Laden zonder thuislader: van 10 % tot 90 % per laadbeurt [eigen aanname]. */
 export const CHARGE_FROM = RESERVE;
@@ -273,7 +273,7 @@ export function buildPlan(input) {
   // met eigen laaddagen als die gekozen zijn, anders met de laaddagen die Rangy voorstelt
   const week = situation.charging === 'ja' ? null : simulateWeek(trips, inputs, situation.chargeDays);
 
-  // posities op de baan (zelfde schaal als v1)
+  // posities op de baan (vaste schaal, zie ROAD_KM)
   const markers = [
     ...(busiest
       ? [
@@ -288,10 +288,6 @@ export function buildPlan(input) {
       : []),
     ...occ.filter((o) => o.distanceKm > 0), // een nieuwe rit zonder afstand staat niet op de baan
   ];
-  const maxKm = scaleMaxKm(
-    range.high,
-    markers.map((m) => m.distanceKm),
-  );
 
   return {
     inputs: { ...inputs, situation },
@@ -300,18 +296,18 @@ export function buildPlan(input) {
     mix,
     rangeKm: range,
     rangeT: {
-      safe: toT(range.safe, maxKm),
-      low: toT(range.low, maxKm),
-      high: toT(range.high, maxKm),
+      safe: toT(range.safe),
+      low: toT(range.low),
+      high: toT(range.high),
     },
-    maxKm,
+    maxKm: ROAD_KM,
     days,
     busiest,
     weekKm,
     occasional: occ,
     tripStats,
-    // beyond: de rit ligt verder dan het einde van de baan (de schaal stopt op 1,5 × het mogelijke bereik, testronde #12)
-    markers: markers.map((m) => ({ ...m, t: toT(m.distanceKm, maxKm), beyond: m.distanceKm > maxKm })),
+    // beyond: de rit ligt verder dan het einde van de baan (ROAD_KM, testronde #12)
+    markers: markers.map((m) => ({ ...m, t: toT(m.distanceKm), beyond: m.distanceKm > ROAD_KM })),
     charging: situation.charging,
     daily,
     week,
