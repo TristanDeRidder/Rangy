@@ -518,16 +518,17 @@ export function DistanceField({ trip, hasHome, actions }) {
 
 /**
  * Dagen van een rit (elke week), of af en toe als er geen dag gekozen is.
- * @param {{ trip: object, actions: object }} props
+ * required: in het welkom is minstens één dag nodig, dus daar geen "af en toe".
+ * @param {{ trip: object, actions: object, required?: boolean }} props
  */
-export function DaysField({ trip, actions }) {
+export function DaysField({ trip, actions, required = false }) {
   const update = (patch) => actions.updateTrip(trip.id, patch);
   return (
     <div className="flex flex-col gap-1.5">
       <p className={label}>DAGEN</p>
       <DayChips value={trip.days} onChange={(days) => update({ days })} label={`Dagen van ${trip.name}`} />
       {trip.days.length === 0 ? (
-        <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT, ER ZIJN GEEN VASTE DAGEN GEKOZEN</p>
+        !required && <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT AF EN TOE GEMAAKT, ER ZIJN GEEN VASTE DAGEN GEKOZEN</p>
       ) : (
         <p className="font-mono text-[10px] text-muted tracking-[0.04em]">RIT WORDT GEMAAKT OP {daysText(trip.days).toUpperCase()}</p>
       )}

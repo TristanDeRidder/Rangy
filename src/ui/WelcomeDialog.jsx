@@ -131,7 +131,17 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
   const chipText = (key) => (key === OTHER ? '+ ANDERE' : (CHIP_LABEL[key] ?? PRESETS[key].name.toUpperCase()));
   const fillTrip = fillKey && trips.find((t) => t.id === tripOf[fillKey]?.id);
   // KLAAR pas als de ingevulde rit meetelt: een afstand en minstens één dag
-  const ready = Boolean(fillTrip && fillTrip.km > 0 && fillTrip.days.length > 0);
+  const hasKm = Boolean(fillTrip && fillTrip.km > 0);
+  const hasDay = Boolean(fillTrip && fillTrip.days.length > 0);
+  const ready = hasKm && hasDay;
+  // alleen zeggen wat nog ontbreekt
+  const missing = !fillTrip
+    ? 'Kies minstens één rit om verder te gaan.'
+    : !hasKm && !hasDay
+      ? 'Kies nog een bestemming of afstand, en minstens één dag.'
+      : !hasKm
+        ? 'Kies nog een bestemming of geef de afstand in.'
+        : 'Kies nog minstens één dag.';
 
   return (
     <dialog
@@ -383,20 +393,16 @@ export default function WelcomeDialog({ open, onClose, onMore, situation, trips,
                   </div>
                 )}
                 <DistanceField key={fillTrip.id} trip={fillTrip} hasHome={situation.home != null} actions={actions} />
-                <DaysField trip={fillTrip} actions={actions} />
-                <p className={note}>
-                  {picked.length > 1
-                    ? 'De andere ritten vul je later aan bij Mijn ritten. Zonder afstand tellen ze nog niet mee.'
-                    : 'Zonder afstand telt de rit nog niet mee. Je kan hem ook later invullen bij Mijn ritten.'}
-                </p>
+                <DaysField trip={fillTrip} actions={actions} required />
+                {picked.length > 1 && (
+                  <p className={note}>De andere ritten vul je later aan bij Mijn ritten. Zonder afstand tellen ze nog niet mee.</p>
+                )}
               </section>
             ) : (
               <p className={note}>Kies je ritten. Eén ervan vul je hier meteen in, de rest later bij Mijn ritten.</p>
             )}
             {!ready && (
-              <p id="klaar-uitleg" className={note}>
-                {fillTrip ? 'Geef een afstand en minstens één dag in om verder te gaan.' : 'Kies minstens één rit om verder te gaan.'}
-              </p>
+              <p id="klaar-uitleg" className={note}>{missing}</p>
             )}
             <div className="flex gap-2.5">
               <button type="button" className={btnBack} onClick={() => setStep(2)}>
